@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480" width="640" height="480" role="img">
+<defs>
+  <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ece4f2"/><stop offset="1" stop-color="#d9cde6"/></linearGradient>
+  <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9a8fb0"/><stop offset="1" stop-color="#82789a"/></linearGradient>
+  <linearGradient id="glow" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0.35"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+</defs>
+<rect width="640" height="335" fill="url(#wall)"/>
+<rect y="335" width="640" height="145" fill="url(#floor)"/>
+<rect y="327" width="640" height="8" fill="#000" opacity="0.07"/>
+
+<g><ellipse cx="420" cy="190" rx="200" ry="12" fill="#000" opacity="0.2"/><rect x="210" y="92" width="420" height="96" rx="20" fill="#fffaf3"/><rect x="210" y="92" width="420" height="96" rx="20" fill="none" stroke="#000" opacity="0.12" stroke-width="2"/>
+<rect x="236" y="162" width="368" height="14" rx="7" fill="#2b2d42" opacity="0.25"/>
+<circle cx="582" cy="122" r="6" fill="#f2a65a"/><rect x="240" y="112" width="70" height="8" rx="4" fill="#2b2d42" opacity="0.18"/></g>
+<path d="M300 190q-8 18 0 28q8 -10 0 -28" fill="#7fc4e8" opacity="0.9"/><path d="M410 190q-8 18 0 28q8 -10 0 -28" fill="#7fc4e8" opacity="0.9"/><path d="M520 190q-8 18 0 28q8 -10 0 -28" fill="#7fc4e8" opacity="0.9"/>
+<g><ellipse cx="330" cy="385" rx="120" ry="11" fill="#000" opacity="0.2"/><rect x="130" y="250" width="170" height="12" rx="4" fill="#9aa5ad"/><rect x="380" y="262" width="150" height="110" rx="10" fill="#d4dade"/><circle cx="455" cy="317" r="42" fill="#b4bec5"/><circle cx="455" cy="317" r="10" fill="#2b2d42"/><path d="M455 317L491 317" stroke="#2b2d42" stroke-width="6" stroke-linecap="round" opacity="0.5"/><path d="M455 317L473 348.2" stroke="#2b2d42" stroke-width="6" stroke-linecap="round" opacity="0.5"/><path d="M455 317L437 348.2" stroke="#2b2d42" stroke-width="6" stroke-linecap="round" opacity="0.5"/><path d="M455 317L419 317" stroke="#2b2d42" stroke-width="6" stroke-linecap="round" opacity="0.5"/><path d="M455 317L437 285.8" stroke="#2b2d42" stroke-width="6" stroke-linecap="round" opacity="0.5"/><path d="M455 317L473 285.8" stroke="#2b2d42" stroke-width="6" stroke-linecap="round" opacity="0.5"/></g></svg>

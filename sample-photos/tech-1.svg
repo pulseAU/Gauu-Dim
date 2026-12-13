@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480" width="640" height="480" role="img">
+<defs>
+  <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4e6d3"/><stop offset="1" stop-color="#ead3b8"/></linearGradient>
+  <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c9a37a"/><stop offset="1" stop-color="#b08860"/></linearGradient>
+  <linearGradient id="glow" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0.35"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+</defs>
+<rect width="640" height="335" fill="url(#wall)"/>
+<rect y="335" width="640" height="145" fill="url(#floor)"/>
+<rect y="327" width="640" height="8" fill="#000" opacity="0.07"/>
+
+<g><ellipse cx="320" cy="410" rx="230" ry="12" fill="#000" opacity="0.22"/><rect x="60" y="360" width="520" height="22" rx="4" fill="#b88a58"/></g>
+<g><path d="M150 358L180 170H460L490 358Z" fill="#cfd6db"/><rect x="170" y="150" width="300" height="200" rx="10" fill="#3d405b"/><rect x="182" y="162" width="276" height="176" rx="3" fill="#10131c"/>
+<rect x="200" y="182" width="100" height="10" rx="3" fill="#e07a5f"/><rect x="200" y="204" width="180" height="8" rx="3" fill="#5a6fa3"/><rect x="200" y="222" width="140" height="8" rx="3" fill="#5a6fa3"/><rect x="200" y="240" width="200" height="8" rx="3" fill="#5a6fa3"/><rect x="200" y="258" width="120" height="8" rx="3" fill="#e9c46a"/><rect x="200" y="290" width="46" height="16" rx="4" fill="#e07a5f"/></g>
+<g transform="translate(520 300)"><rect x="-36" y="0" width="72" height="58" rx="8" fill="#fff8ee" stroke="#000" stroke-opacity="0.2" stroke-width="2"/><rect x="-26" y="10" width="52" height="12" rx="3" fill="#3d405b" opacity="0.25"/><circle cx="-14" cy="40" r="4" fill="#e07a5f"/><circle cx="0" cy="40" r="4" fill="#e9c46a"/><circle cx="14" cy="40" r="4" fill="#3d405b" opacity="0.4"/><path d="M-26 -8A26 26 0 0 1 26 -8" fill="none" stroke="#e07a5f" stroke-width="8" stroke-linecap="round"/><path d="M-44 -8A44 44 0 0 1 44 -8" fill="none" stroke="#e07a5f" stroke-width="8" stroke-linecap="round"/></g>
+<g transform="translate(92 338) rotate(-12)"><rect width="38" height="68" rx="8" fill="#3d405b"/><rect x="4" y="6" width="30" height="50" rx="3" fill="#8fb4d9"/></g></svg>
