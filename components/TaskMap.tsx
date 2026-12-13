@@ -1,0 +1,127 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+import maplibregl from "maplibre-gl";
+import "maplibre-gl/dist/maplibre-gl.css";
+import { HK_CENTER } from "@/lib/reference";
+
+export interface MapPoint {
+  id: string;
+  lat: number;
+  lng: number;
+  label: string;
+}
+
+interface Props {
+  points: MapPoint[];
+  activeId?: string | null;
+  onSelect?: (id: string) => void;
+  /** Zoom used when there is a single point, or before points load. */
+  zoom?: number;
+  /** Fit the map to all points whenever the set of points changes. */
+  fit?: boolean;
+  ariaLabel: string;
+}
+
+/**
+ * Free OpenStreetMap based vector style, fine for development. Swap for a paid
+ * tile provider before launch, and check Hong Kong street and building coverage.
+ */
+const STYLE_URL = "https://tiles.openfreemap.org/styles/liberty";
+
+export default function TaskMap({ points, activeId, onSelect, zoom, fit = true, ariaLabel }: Props) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const mapRef = useRef<maplibregl.Map | null>(null);
+  const pinsRef = useRef<Map<string, { marker: maplibregl.Marker; el: HTMLButtonElement }>>(new Map());
+  const onSelectRef = useRef(onSelect);
+  const lastFitKey = useRef<string>("");
+
+  useEffect(() => {
+    onSelectRef.current = onSelect;
+  }, [onSelect]);
+
+  // Create the map once.
+  useEffect(() => {
+    if (!containerRef.current) return;
+    const map = new maplibregl.Map({
+      container: containerRef.current,
+      style: STYLE_URL,
+      center: HK_CENTER,
+      zoom: zoom ?? 10.3,
+      attributionControl: { compact: true },
+    });
+    map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "bottom-right");
+    mapRef.current = map;
+    const pins = pinsRef.current;
+    return () => {
+      pins.forEach(({ marker }) => marker.remove());
+      pins.clear();
+      map.remove();
+      mapRef.current = null;
+      lastFitKey.current = "";
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Keep markers in sync with the points.
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+    const pins = pinsRef.current;
+    const wanted = new Set(points.map((p) => p.id));
+
+    pins.forEach((pin, id) => {
+      if (!wanted.has(id)) {
+        pin.marker.remove();
+        pins.delete(id);
+      }
+    });
+
+    for (const p of points) {
+      const existing = pins.get(p.id);
+      if (existing) {
+        existing.el.textContent = p.label;
+        existing.marker.setLngLat([p.lng, p.lat]);
+        continue;
+      }
+      const el = document.createElement("button");
+      el.type = "button";
+      el.className = "pin";
+      el.textContent = p.label;
+      el.addEventListener("click", (e) => {
+        e.stopPropagation();
+        onSelectRef.current?.(p.id);
+      });
+      const marker = new maplibregl.Marker({ element: el, anchor: "bottom" })
+        .setLngLat([p.lng, p.lat])
+        .addTo(map);
+      pins.set(p.id, { marker, el });
+    }
+
+    const key = points.map((p) => p.id).sort().join(",");
+    if (fit && key !== lastFitKey.current) {
+      lastFitKey.current = key;
+      if (points.length === 1) {
+        map.jumpTo({ center: [points[0].lng, points[0].lat], zoom: zoom ?? 14 });
+      } else if (points.length > 1) {
+        const bounds = new maplibregl.LngLatBounds();
+        points.forEach((p) => bounds.extend([p.lng, p.lat]));
+        map.fitBounds(bounds, { padding: 56, maxZoom: 13, duration: 0 });
+      }
+    } else if (!fit && points.length === 1 && key !== lastFitKey.current) {
+      lastFitKey.current = key;
+      map.jumpTo({ center: [points[0].lng, points[0].lat], zoom: zoom ?? 14 });
+    }
+  }, [points, fit, zoom]);
+
+  // Highlight the active pin.
+  useEffect(() => {
+    pinsRef.current.forEach(({ el }, id) => {
+      const active = id === activeId;
+      el.classList.toggle("pin--active", active);
+      el.style.zIndex = active ? "2" : "1";
+    });
+  }, [activeId, points]);
+
+  return <div ref={containerRef} className="map" role="region" aria-label={ariaLabel} />;
+}
