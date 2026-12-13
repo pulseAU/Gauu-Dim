@@ -7,8 +7,8 @@ export default function Header({ locale, dict }: { locale: Locale; dict: Dict })
   return (
     <header className="site-header">
       <div className="site-header__inner">
-        <Link href={`/${locale}/tasks`} className="brand" aria-label={`${dict.brand} ${dict.brandZh}`}>
-          <span className="brand__mark" aria-hidden="true">{dict.brandZh}</span>
+        <Link href={`/${locale}/tasks`} className="brand" aria-label={dict.brandFull}>
+          <span className="brand__mark" aria-hidden="true">{dict.brandMark}</span>
           <span className="brand__name">{dict.brand}</span>
         </Link>
         <nav className="site-nav" aria-label="Main">

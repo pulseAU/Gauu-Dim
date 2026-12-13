@@ -9,7 +9,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   if (!isLocale(locale)) return {};
   const dict = getDict(locale);
   return {
-    title: `${dict.browse.title} | ${dict.brand} ${dict.brandZh}`,
+    title: `${dict.browse.title} | ${dict.brandFull}`,
     description:
       locale === "zh-HK"
         ? "喺香港發佈任務，收取報價，揀選合適嘅幫手。"

@@ -8,8 +8,9 @@ export function isLocale(value: string): value is Locale {
 }
 
 const en = {
-  brand: "HelpHK",
-  brandZh: "幫手",
+  brandMark: "搞掂",
+  brand: "Get it Done",
+  brandFull: "Get it Done",
   sampleBanner: "Sample data only. Tasks and people on this site are invented for development.",
   nav: { browse: "Browse tasks", post: "Post a task", login: "Log in", language: "中文" },
   browse: {
@@ -84,8 +85,9 @@ const en = {
 type Dict = typeof en;
 
 const zhHK: Dict = {
-  brand: "HelpHK",
-  brandZh: "幫手",
+  brandMark: "搞掂",
+  brand: "Gauu Dim",
+  brandFull: "搞掂 Gauu Dim",
   sampleBanner: "只供開發示範，網站上嘅任務同人物全部都係虛構。",
   nav: { browse: "瀏覽任務", post: "發佈任務", login: "登入", language: "English" },
   browse: {

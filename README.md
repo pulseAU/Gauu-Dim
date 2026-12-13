@@ -1,8 +1,8 @@
-# HelpHK (working name)
+# 搞掂 Gauu Dim (Get it Done)
 
 A Hong Kong local services marketplace. A customer posts a task, local people send offers, the customer picks one and pays, and both sides review each other. The product model follows the spec in the Claude Doc "Hong Kong task marketplace product and architecture spec". All code, copy and branding here are original.
 
-The brand name is a placeholder. It lives in `lib/i18n.ts` (`brand` and `brandZh`).
+The name is 搞掂 (Gauu Dim) in Chinese and Get it Done in English. Both live in `lib/i18n.ts` (`brandMark`, `brand` and `brandFull`). Trademark and domain checks are still to be done.
 
 ## Status
 
