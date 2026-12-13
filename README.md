@@ -17,7 +17,13 @@ Slices 1 and 2 are built. You can browse tasks, view a task, log in with a Hong 
 | Task text in both languages, with a show original switch | Sample data has hand written translations. Any other task gets a Translate button once a service key is set |
 | Postgres storage, migrations and sample data | Done |
 | Phone login with a one time code, sessions, display name | Done, but no real SMS or WhatsApp provider yet |
-| Post a task wizard (title and date, location, details, budget) | Done |
+| Phone style app shell (bottom tab bar on phones, header links on desktop) | Done. Tabs are Get it done, Browse, My tasks, Messages, Account |
+| Home screen with a "what do you need done" box, idea chips and category tiles | Done |
+| Post a task, one question per screen (title, category, when, where, details, budget, review) | Done. Photo upload is left out for now |
+| Browse filters sheet (categories, in person or remote, district and distance, price, availability) | Done. Full screen on phones, a side panel on desktop |
+| My tasks (the tasks you posted, grouped by status) | Done. Offers you have made are not listed yet |
+| Messages | Empty state only, chat is not built |
+| Account (name, language, log out) | Done. Notifications, payments and task alerts show "Coming soon" |
 | Making offers, accepting, chat | Not started, the button is disabled |
 | Payments and payouts | Not started |
 | Reviews, notifications, admin tools | Not started |
@@ -85,7 +91,11 @@ All settings are environment variables. Put local values in `.env.local`, which 
 app/[locale]/layout.tsx        Root layout, header, sample data banner
 app/[locale]/tasks/page.tsx    Browse page (server) feeding BrowseClient
 app/[locale]/tasks/[slug]/     Task detail page
+app/[locale]/page.tsx          Home screen (prompt, categories, fresh tasks)
 app/[locale]/tasks/new/        Post a task page and its server action
+app/[locale]/my-tasks/         Tasks you posted, grouped by status
+app/[locale]/messages/         Messages (empty state)
+app/[locale]/account/          Name, language, log out
 app/[locale]/login/            Phone number and code login
 app/[locale]/welcome/          First login, choose a display name
 app/[locale]/auth-actions.ts   Login, name and logout server actions
@@ -93,7 +103,11 @@ components/BrowseClient.tsx    Filters, list and map state
 components/TaskMap.tsx         MapLibre map and price pins (browser only)
 components/TaskCard.tsx        One task in the list
 components/TaskTabs.tsx        Offers and questions tabs
-components/PostTaskWizard.tsx  Four step posting form
+components/PostTaskWizard.tsx  Posting flow, one question per screen
+components/FiltersSheet.tsx    Browse filters, full screen on phones and a side panel on desktop
+components/TabBar.tsx          Bottom tab bar, phones only
+components/HomePrompt.tsx      The box and idea chips on the home screen
+components/Icon.tsx            Original line icons, including one per category
 components/LoginForm.tsx       Phone and code form
 lib/types.ts                   Domain types
 lib/reference.ts               Categories and the 18 districts
@@ -112,6 +126,10 @@ lib/format.ts                  HKD, dates, relative times
 
 ## Decisions worth knowing
 
+- **Phone first.** The layout is designed for a phone and the desktop site is the same pages in a wider frame. Below 720px the header only carries the brand and the language switch, and the bottom tab bar takes over. The posting flow hides both so it fills the screen. Wording, icons and illustrations are original.
+- **Posting flow and photos.** Photo upload is not in the posting flow. It needs file storage and a moderation step first (see the list below). Sample tasks still show photos.
+- **Distance filter.** Distance is measured in a straight line from the centre of the chosen district to each task's pin, and only applies once a district is picked.
+
 - **Map tiles.** The map uses the free OpenFreeMap style so it works with no key. Before launch, move to a paid tile provider and check street and building coverage in Hong Kong. The style URL is one constant in `components/TaskMap.tsx`.
 - **Locations are approximate on purpose.** Pins show a general area. Exact addresses are meant to be released only after a task is assigned.
 - **Task language.** Each task keeps the language its poster wrote it in (`lang`), and the interface language is separate.
@@ -127,6 +145,8 @@ lib/format.ts                  HKD, dates, relative times
 - Add a real one time code provider in `lib/otp-sender.ts`, such as a WhatsApp Business template with an SMS fallback. Until then, login only works for people who can see the server console or when `AUTH_DEV_SHOW_CODE` is on.
 - Add rate limits by IP address and by phone number per hour. The current limits are per number only, and codes sent to someone else's phone cost money once SMS is real.
 - Tell people who post that their title and description may be sent to a translation service, on the posting form and in a privacy notice. Also add IP based limits on the Translate button, since the monthly cap stops overspend but not one person using it all up.
+- Add photo upload to the posting flow. It needs object storage, size and type checks, and image moderation first.
+- Add a Cancel task action and a Cancelled status. My tasks only shows Open, Assigned and Completed for now.
 - Move off the sample data banner, and set `SEED_SAMPLE_DATA=false` on a real deployment.
 - Check trademark and domain availability for the name.
 - Get legal advice on holding customer funds, contractor status and the Personal Data (Privacy) Ordinance before payments or ID checks go in.

@@ -2,6 +2,7 @@ import "./globals.css";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Header from "@/components/Header";
+import TabBar from "@/components/TabBar";
 import { getDict, isLocale } from "@/lib/i18n";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
@@ -36,6 +37,7 @@ export default async function LocaleLayout({
           {dict.sampleBanner}
         </div>
         {children}
+        <TabBar locale={locale} />
       </body>
     </html>
   );

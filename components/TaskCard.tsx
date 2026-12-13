@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Avatar from "./Avatar";
+import Icon from "./Icon";
 import { statusText, timeOfDayText, timingText } from "./TaskMeta";
 import { categoryById, districtById } from "@/lib/reference";
 import { assetUrl } from "@/lib/assets";
@@ -13,7 +14,7 @@ interface Props {
   locale: Locale;
   dict: Dict;
   active: boolean;
-  onHover: (id: string | null) => void;
+  onHover?: (id: string | null) => void;
 }
 
 export default function TaskCard({ task, locale, dict, active, onHover }: Props) {
@@ -26,10 +27,14 @@ export default function TaskCard({ task, locale, dict, active, onHover }: Props)
       href={`/${locale}/tasks/${task.slug}`}
       id={`card-${task.id}`}
       className={`card${active ? " card--active" : ""}`}
-      onMouseEnter={() => onHover(task.id)}
-      onMouseLeave={() => onHover(null)}
-      onFocus={() => onHover(task.id)}
-      onBlur={() => onHover(null)}
+      {...(onHover
+        ? {
+            onMouseEnter: () => onHover(task.id),
+            onMouseLeave: () => onHover(null),
+            onFocus: () => onHover(task.id),
+            onBlur: () => onHover(null),
+          }
+        : {})}
     >
       <div className="card__top">
         <h3 className="card__title" lang={text.translated ? locale : task.lang}>
@@ -43,8 +48,9 @@ export default function TaskCard({ task, locale, dict, active, onHover }: Props)
           <span className="card__category">{category}</span>
           {text.translated ? <span className="card__translated">{dict.task.translatedTag}</span> : null}
         </li>
-        <li>{place}</li>
-        <li>
+        <li className="card__fact"><Icon name="pin" size={16} />{place}</li>
+        <li className="card__fact">
+          <Icon name="calendar" size={16} />
           {timingText(task, dict, locale)}
           {task.timeOfDay !== "anytime" ? `, ${timeOfDayText(task, dict)}` : ""}
         </li>

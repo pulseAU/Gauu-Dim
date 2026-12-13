@@ -17,12 +17,17 @@ cd "$WORK"
 rm -rf "app/[locale]/login" "app/[locale]/welcome" "app/[locale]/tasks/new" "app/[locale]/auth-actions.ts" \
        components/LoginForm.tsx components/NameForm.tsx components/PostTaskWizard.tsx \
        "app/[locale]/tasks/[slug]/actions.ts" components/TranslateButton.tsx components/TranslateControl.tsx lib/translate \
-       lib/auth.ts lib/otp-sender.ts lib/db.ts lib/migrations.ts lib/seed-db.ts lib/post-task.ts lib/phone.ts
+       lib/auth.ts lib/otp-sender.ts lib/db.ts lib/migrations.ts lib/seed-db.ts lib/post-task.ts lib/phone.ts \
+       components/MyTasksList.tsx components/HomeGreeting.tsx components/HomePrompt.tsx
 
 # The demo has no server, so no Translate button. Drop the lines that mention it.
 sed -i '/TranslateControl/d' "app/[locale]/tasks/[slug]/page.tsx"
 
 cp "$ROOT/demo/Header.tsx" components/Header.tsx
+cp "$ROOT/demo/HomeGreeting.tsx" components/HomeGreeting.tsx
+cp "$ROOT/demo/HomePrompt.tsx" components/HomePrompt.tsx
+cp "$ROOT/demo/pages/my-tasks.tsx" "app/[locale]/my-tasks/page.tsx"
+cp "$ROOT/demo/pages/account.tsx" "app/[locale]/account/page.tsx"
 cp "$ROOT/demo/repository.ts" lib/repository.ts
 cp "$ROOT/demo/next.config.mjs" next.config.mjs
 mkdir -p public && cp "$ROOT/demo/index.html" public/index.html

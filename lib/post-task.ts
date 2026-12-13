@@ -66,5 +66,8 @@ export function validatePostTask(input: PostTaskInput, now: number = Date.now())
 
 /** Which wizard step each field lives on (0 based). */
 export const FIELD_STEP: Record<PostTaskField, number> = {
-  title: 0, category: 0, date: 0, district: 1, floor: 1, details: 2, budget: 3,
+  title: 0, category: 1, date: 2, district: 3, floor: 3, details: 4, budget: 5,
 };
+
+/** Screens in the posting flow: title, category, when, where, details, budget, then a review. */
+export const WIZARD_SCREENS = 7;

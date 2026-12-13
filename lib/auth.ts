@@ -196,7 +196,8 @@ export async function setDisplayName(userId: string, name: string): Promise<bool
 
 /** Only allow redirects back into this site's own pages for the same locale. */
 export function safeNext(next: string | null | undefined, locale: string): string {
-  const fallback = `/${locale}/tasks`;
+  const fallback = `/${locale}`;
+  if (next === `/${locale}`) return next;
   if (!next || !next.startsWith(`/${locale}/`) || next.startsWith("//") || next.includes("\\")) return fallback;
   return next;
 }

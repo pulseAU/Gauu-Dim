@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import BrowseClient from "@/components/BrowseClient";
 import { isLocale } from "@/lib/i18n";
@@ -10,5 +11,10 @@ export default async function BrowsePage({ params }: { params: Promise<{ locale:
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   const tasks = await listTasks();
-  return <BrowseClient tasks={tasks} locale={locale} />;
+  // BrowseClient reads the address bar for ?category= and ?q=, which needs a Suspense boundary.
+  return (
+    <Suspense>
+      <BrowseClient tasks={tasks} locale={locale} />
+    </Suspense>
+  );
 }

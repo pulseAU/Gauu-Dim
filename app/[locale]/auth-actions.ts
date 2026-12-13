@@ -57,5 +57,5 @@ export async function saveNameAction(
 export async function logoutAction(formData: FormData): Promise<void> {
   const locale = localeOf(formData);
   await destroySession();
-  redirect(`/${locale}/tasks`);
+  redirect(`/${locale}`);
 }

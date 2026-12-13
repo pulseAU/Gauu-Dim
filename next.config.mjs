@@ -5,7 +5,7 @@ const nextConfig = {
   serverExternalPackages: ["@electric-sql/pglite", "postgres"],
   async redirects() {
     return [
-      { source: "/", destination: "/zh-HK/tasks", permanent: false },
+      { source: "/", destination: "/zh-HK", permanent: false },
       { source: "/tasks", destination: "/zh-HK/tasks", permanent: false },
     ];
   },

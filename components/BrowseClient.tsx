@@ -1,42 +1,64 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import FiltersSheet, { DEFAULT_FILTERS, activeFilterCount, type Filters } from "./FiltersSheet";
+import Icon from "./Icon";
 import TaskCard from "./TaskCard";
 import TaskMapLoader from "./TaskMapLoader";
 import type { MapBounds } from "./TaskMap";
-import { CATEGORIES, DISTRICTS } from "@/lib/reference";
-import { categoryLabel, districtLabel, formatHKD } from "@/lib/format";
+import { CATEGORIES, districtById } from "@/lib/reference";
+import { formatHKD } from "@/lib/format";
 import { getDict } from "@/lib/i18n";
 import { searchText } from "@/lib/localize";
 import type { Locale, TaskListItem } from "@/lib/types";
 
 type Sort = "newest" | "priceLow" | "priceHigh" | "offers";
 
-const PRICE_STEPS = [200, 500, 1000, 2000, 5000];
+/** Straight line distance in km between two points. */
+function km(aLat: number, aLng: number, bLat: number, bLng: number): number {
+  const rad = (d: number) => (d * Math.PI) / 180;
+  const h =
+    Math.sin(rad(bLat - aLat) / 2) ** 2 +
+    Math.cos(rad(aLat)) * Math.cos(rad(bLat)) * Math.sin(rad(bLng - aLng) / 2) ** 2;
+  return 12742 * Math.asin(Math.sqrt(h));
+}
 
 export default function BrowseClient({ tasks, locale }: { tasks: TaskListItem[]; locale: Locale }) {
   const dict = getDict(locale);
-  const [query, setQuery] = useState("");
-  const [category, setCategory] = useState("");
-  const [district, setDistrict] = useState("");
-  const [maxPrice, setMaxPrice] = useState(0);
-  const [openOnly, setOpenOnly] = useState(true);
+  const params = useSearchParams();
+  const [query, setQuery] = useState(() => params.get("q") ?? "");
+  const [filters, setFilters] = useState<Filters>(() => ({
+    ...DEFAULT_FILTERS,
+    categories: (params.get("category") ?? "").split(",").filter((id) => CATEGORIES.some((c) => c.id === id)),
+  }));
   const [sort, setSort] = useState<Sort>("newest");
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(() => (params.get("q") ?? "") !== "");
   const [activeId, setActiveId] = useState<string | null>(null);
   const [mobileView, setMobileView] = useState<"list" | "map">("list");
   const [mapSearch, setMapSearch] = useState(true);
   const [bounds, setBounds] = useState<MapBounds | null>(null);
 
+  const patch = useCallback((p: Partial<Filters>) => setFilters((f) => ({ ...f, ...p })), []);
+  const reset = useCallback(() => setFilters(DEFAULT_FILTERS), []);
+  const closeSheet = useCallback(() => setSheetOpen(false), []);
+
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
+    const centre = districtById(filters.district);
+    const min = filters.minPrice ? Number(filters.minPrice) : 0;
+    const max = filters.maxPrice ? Number(filters.maxPrice) : 0;
     const list = tasks.filter((t) => {
-      if (openOnly && t.status !== "open") return false;
-      if (category && t.categoryId !== category) return false;
-      if (district && t.districtId !== district) return false;
-      if (maxPrice && t.budget > maxPrice) return false;
-      if (q) {
-        if (!searchText(t).includes(q)) return false;
-      }
+      if (filters.openOnly && t.status !== "open") return false;
+      if (filters.noOffersOnly && t.offerCount > 0) return false;
+      if (filters.categories.length && !filters.categories.includes(t.categoryId)) return false;
+      if (filters.mode === "inperson" && t.remote) return false;
+      if (filters.mode === "remote" && !t.remote) return false;
+      if (centre && filters.mode !== "remote" && !t.remote && km(t.lat, t.lng, centre.lat, centre.lng) > filters.distance) return false;
+      if (min && t.budget < min) return false;
+      if (max && t.budget > max) return false;
+      if (q && !searchText(t).includes(q)) return false;
       return true;
     });
     const sorted = [...list];
@@ -45,7 +67,7 @@ export default function BrowseClient({ tasks, locale }: { tasks: TaskListItem[];
     else if (sort === "offers") sorted.sort((a, b) => b.offerCount - a.offerCount);
     else sorted.sort((a, b) => (a.postedAt < b.postedAt ? 1 : -1));
     return sorted;
-  }, [tasks, query, category, district, maxPrice, openOnly, sort]);
+  }, [tasks, query, filters, sort]);
 
   // Every task that matches the filters gets a pin. The list may show fewer of them.
   const points = useMemo(
@@ -68,14 +90,12 @@ export default function BrowseClient({ tasks, locale }: { tasks: TaskListItem[];
   }, [filtered, mapSearch, bounds]);
 
   const remoteCount = filtered.filter((t) => t.remote).length;
-  const hasFilters = query !== "" || category !== "" || district !== "" || maxPrice !== 0 || !openOnly;
+  const filterCount = activeFilterCount(filters);
+  const hasFilters = query !== "" || filterCount > 0;
 
   function clearFilters() {
     setQuery("");
-    setCategory("");
-    setDistrict("");
-    setMaxPrice(0);
-    setOpenOnly(true);
+    setFilters(DEFAULT_FILTERS);
   }
 
   function selectFromMap(id: string) {
@@ -89,79 +109,52 @@ export default function BrowseClient({ tasks, locale }: { tasks: TaskListItem[];
 
   return (
     <main className="browse">
-      <div className="filters" role="search">
+      <div className="bar" role="search">
+        <div className="bar__title">
+          <h1>{dict.browse.title}</h1>
+          <div className="bar__icons">
+            <button
+              type="button"
+              className="icon-button"
+              aria-label={dict.filters.searchToggle}
+              aria-expanded={searchOpen}
+              onClick={() => setSearchOpen((v) => !v)}
+            >
+              <Icon name="search" size={24} />
+            </button>
+            <button
+              type="button"
+              className="icon-button bar__viewtoggle"
+              aria-label={mobileView === "list" ? dict.browse.showMap : dict.browse.showList}
+              onClick={() => setMobileView(mobileView === "list" ? "map" : "list")}
+            >
+              <Icon name={mobileView === "list" ? "map" : "list"} size={24} />
+            </button>
+          </div>
+        </div>
         <input
-          className="filters__search"
+          className={`bar__search${searchOpen ? " is-open" : ""}`}
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder={dict.browse.searchPlaceholder}
           aria-label={dict.browse.searchPlaceholder}
         />
-        <label className="filters__field">
-          <span className="sr-only">{dict.browse.category}</span>
-          <select value={category} onChange={(e) => setCategory(e.target.value)}>
-            <option value="">{dict.browse.allCategories}</option>
-            {CATEGORIES.map((c) => (
-              <option key={c.id} value={c.id}>
-                {categoryLabel(c, locale)}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="filters__field">
-          <span className="sr-only">{dict.browse.district}</span>
-          <select value={district} onChange={(e) => setDistrict(e.target.value)}>
-            <option value="">{dict.browse.allDistricts}</option>
-            {DISTRICTS.map((d) => (
-              <option key={d.id} value={d.id}>
-                {districtLabel(d, locale)}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="filters__field">
-          <span className="sr-only">{dict.browse.maxPrice}</span>
-          <select value={maxPrice} onChange={(e) => setMaxPrice(Number(e.target.value))}>
-            <option value={0}>{dict.browse.anyPrice}</option>
-            {PRICE_STEPS.map((p) => (
-              <option key={p} value={p}>
-                {`${dict.browse.maxPrice} ${formatHKD(p, locale)}`}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="filters__field">
-          <span className="sr-only">{dict.browse.status}</span>
-          <select value={openOnly ? "open" : "all"} onChange={(e) => setOpenOnly(e.target.value === "open")}>
-            <option value="open">{dict.browse.openOnly}</option>
-            <option value="all">{dict.browse.allStatuses}</option>
-          </select>
-        </label>
-        <label className="filters__field">
-          <span className="sr-only">{dict.browse.sort}</span>
-          <select value={sort} onChange={(e) => setSort(e.target.value as Sort)}>
-            <option value="newest">{dict.browse.sortNewest}</option>
-            <option value="priceLow">{dict.browse.sortPriceLow}</option>
-            <option value="priceHigh">{dict.browse.sortPriceHigh}</option>
-            <option value="offers">{dict.browse.sortOffers}</option>
-          </select>
-        </label>
-        <div className="view-toggle" role="group">
-          <button
-            type="button"
-            className={mobileView === "list" ? "is-on" : ""}
-            onClick={() => setMobileView("list")}
-          >
-            {dict.browse.showList}
+        <div className="bar__row">
+          <button type="button" className="bar__filter" onClick={() => setSheetOpen(true)} aria-haspopup="dialog">
+            <Icon name="filter" size={20} />
+            <span>{dict.filters.button}</span>
+            {filterCount > 0 ? <span className="bar__badge" aria-label={dict.filters.active(filterCount)}>{filterCount}</span> : null}
           </button>
-          <button
-            type="button"
-            className={mobileView === "map" ? "is-on" : ""}
-            onClick={() => setMobileView("map")}
-          >
-            {dict.browse.showMap}
-          </button>
+          <label className="bar__sort">
+            <span className="sr-only">{dict.browse.sort}</span>
+            <select value={sort} onChange={(e) => setSort(e.target.value as Sort)}>
+              <option value="newest">{dict.browse.sortNewest}</option>
+              <option value="priceLow">{dict.browse.sortPriceLow}</option>
+              <option value="priceHigh">{dict.browse.sortPriceHigh}</option>
+              <option value="offers">{dict.browse.sortOffers}</option>
+            </select>
+          </label>
         </div>
       </div>
 
@@ -201,6 +194,16 @@ export default function BrowseClient({ tasks, locale }: { tasks: TaskListItem[];
           </p>
         </section>
       </div>
+      {sheetOpen && (
+        <FiltersSheet
+          locale={locale}
+          filters={filters}
+          onChange={patch}
+          onReset={reset}
+          onClose={closeSheet}
+          resultCount={filtered.length}
+        />
+      )}
     </main>
   );
 }
