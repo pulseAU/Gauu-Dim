@@ -65,6 +65,8 @@ export interface Task {
   postedAt: string;
   posterId: string;
   access?: AccessInfo;
+  /** Photos the poster attached, as site paths like /sample-photos/moving-1.svg. */
+  photos?: string[];
   /** Title and description in the other language, when a translation exists. */
   translations?: Partial<Record<Locale, { title: string; description: string }>>;
 }

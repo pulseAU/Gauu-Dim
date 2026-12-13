@@ -12,11 +12,13 @@ export async function seedSampleData(db: Db): Promise<void> {
   const { profiles, tasks, offers, questions } = buildSeed();
 
   // Load on an empty database, and reload the sample rows (never real ones) when the sample set changed.
-  const counts = await db.query<{ total: number; sample: number }>(
-    "SELECT count(*)::int AS total, (count(*) FILTER (WHERE is_sample))::int AS sample FROM tasks",
+  const counts = await db.query<{ total: number; sample: number; photos: number }>(
+    `SELECT count(*)::int AS total, (count(*) FILTER (WHERE is_sample))::int AS sample,
+            (SELECT count(*)::int FROM task_photos) AS photos FROM tasks`,
   );
-  const { total, sample } = counts[0] ?? { total: 0, sample: 0 };
-  if (total > 0 && sample === tasks.length) return;
+  const { total, sample, photos } = counts[0] ?? { total: 0, sample: 0, photos: 0 };
+  const expectedPhotos = tasks.reduce((n, t) => n + (t.photos?.length ?? 0), 0);
+  if (total > 0 && sample === tasks.length && photos === expectedPhotos) return;
   if (total > 0 && sample === 0) return;
   if (sample > 0) {
     await db.query("DELETE FROM tasks WHERE is_sample");
@@ -43,6 +45,12 @@ export async function seedSampleData(db: Db): Promise<void> {
         t.access?.floor ?? null, t.access?.lift ?? null, t.access?.loadingBay ?? null,
       ],
     );
+  }
+
+  for (const t of tasks) {
+    for (const [i, url] of (t.photos ?? []).entries()) {
+      await db.query("INSERT INTO task_photos (task_id, position, url) VALUES ($1,$2,$3)", [t.id, i, url]);
+    }
   }
 
   for (const t of tasks) {

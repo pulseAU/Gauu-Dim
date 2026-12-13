@@ -2,6 +2,7 @@ import Link from "next/link";
 import Avatar from "./Avatar";
 import { statusText, timeOfDayText, timingText } from "./TaskMeta";
 import { categoryById, districtById } from "@/lib/reference";
+import { assetUrl } from "@/lib/assets";
 import { categoryLabel, districtLabel, formatHKD } from "@/lib/format";
 import { localizedText } from "@/lib/localize";
 import type { Dict } from "@/lib/i18n";
@@ -36,6 +37,7 @@ export default function TaskCard({ task, locale, dict, active, onHover }: Props)
         </h3>
         <span className="card__price">{formatHKD(task.budget, locale)}</span>
       </div>
+      <div className="card__body">
       <ul className="card__facts">
         <li>
           <span className="card__category">{category}</span>
@@ -47,6 +49,14 @@ export default function TaskCard({ task, locale, dict, active, onHover }: Props)
           {task.timeOfDay !== "anytime" ? `, ${timeOfDayText(task, dict)}` : ""}
         </li>
       </ul>
+      {task.photos?.length ? (
+        <div className="card__thumb" title={dict.task.photos(task.photos.length)}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={assetUrl(task.photos[0])} alt="" loading="lazy" />
+          {task.photos.length > 1 ? <span className="card__thumb-count">+{task.photos.length - 1}</span> : null}
+        </div>
+      ) : null}
+      </div>
       <div className="card__bottom">
         <span className={`status status--${task.status}`}>{statusText(task, dict)}</span>
         <span className="card__offers">{dict.task.offers(task.offerCount)}</span>

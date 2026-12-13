@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480" width="640" height="480" role="img">
+<defs>
+  <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8f0e1"/><stop offset="1" stop-color="#d5e3cb"/></linearGradient>
+  <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c1b08f"/><stop offset="1" stop-color="#a8966f"/></linearGradient>
+  <linearGradient id="glow" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0.35"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+</defs>
+<rect width="640" height="335" fill="url(#wall)"/>
+<rect y="335" width="640" height="145" fill="url(#floor)"/>
+<rect y="327" width="640" height="8" fill="#000" opacity="0.07"/>
+<g><rect x="380" y="52" width="170" height="150" rx="4" fill="#cfe8f7"/><rect x="380" y="52" width="170" height="150" rx="4" fill="url(#glow)"/><path d="M465 52V202M380 127H550" stroke="#fbfff6" stroke-width="7"/><rect x="380" y="52" width="170" height="150" rx="4" fill="none" stroke="#fbfff6" stroke-width="7"/></g>
+<g><ellipse cx="340" cy="360" rx="170" ry="10" fill="#000" opacity="0.18"/><rect x="190" y="150" width="300" height="170" rx="6" fill="#31412d"/><rect x="200" y="160" width="280" height="150" rx="3" fill="#8fb4d9"/><path d="M200 250L310 190L390 260L480 205V310H200Z" fill="#5d8cb5" opacity="0.8"/><rect x="200" y="160" width="280" height="150" rx="3" fill="url(#glow)"/>
+<rect x="325" y="320" width="30" height="40" fill="#222" opacity="0.5"/></g>
+<g transform="translate(120 300)"><ellipse cx="60" cy="76" rx="80" ry="9" fill="#000" opacity="0.2"/><rect x="0" y="26" width="116" height="48" rx="8" fill="#6a994e"/><rect x="38" y="14" width="40" height="16" rx="6" fill="none" stroke="#31412d" stroke-width="6"/><rect x="0" y="46" width="116" height="8" fill="#31412d" opacity="0.4"/></g>
+<g transform="translate(520 255) rotate(-18)"><ellipse cx="20" cy="90" rx="50" ry="7" fill="#000" opacity="0.15"/><rect x="0" y="0" width="86" height="34" rx="10" fill="#6a994e"/><rect x="56" y="-10" width="30" height="20" rx="6" fill="#31412d"/><rect x="-36" y="12" width="40" height="8" rx="3" fill="#9aa5ad"/><rect x="10" y="30" width="24" height="52" rx="8" fill="#31412d"/></g></svg>

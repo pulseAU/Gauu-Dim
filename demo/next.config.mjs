@@ -2,6 +2,7 @@
 const nextConfig = {
   output: "export",
   basePath: "/Gauu-Dim",
+  env: { NEXT_PUBLIC_BASE_PATH: "/Gauu-Dim" },
   trailingSlash: true,
   images: { unoptimized: true },
   reactStrictMode: true,

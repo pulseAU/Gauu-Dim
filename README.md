@@ -13,6 +13,7 @@ Slices 1 and 2 are built. You can browse tasks, view a task, log in with a Hong 
 | Browse page with list, map, filters and sort | Done. The list follows the map, with a switch to turn that off |
 | Task detail with offers, questions and access details | Done |
 | zh-HK and English routing and strings | Done |
+| Task photos (thumbnail on the list, gallery and viewer on the task page) | Done for the sample data. Posters can't upload photos yet |
 | Task text in both languages, with a show original switch | Done for the sample data. New posts are not translated yet |
 | Postgres storage, migrations and sample data | Done |
 | Phone login with a one time code, sessions, display name | Done, but no real SMS or WhatsApp provider yet |
@@ -24,6 +25,12 @@ Slices 1 and 2 are built. You can browse tasks, view a task, log in with a Hong 
 ## Sample data
 
 There are 69 invented tasks across 15 categories and all 18 districts, posted by 10 invented people. About two thirds have a translation into the other language, written by hand to stand in for automatic translation. The rest are deliberately left in their original language so you can see both cases. The tasks live in `lib/seed.ts` and `lib/seed-tasks.ts`. When the sample set changes, the app reloads the sample rows on next start and leaves real tasks alone.
+
+## Photos
+
+Most sample tasks come with one to four photos, and a few have none, as real tasks would. The pictures are original illustrations drawn by `scripts/generate-sample-photos.mjs` (run `node scripts/generate-sample-photos.mjs` to redraw them into `public/sample-photos/`, 4 variants for each of the 15 categories). They are stand ins, not photos of real jobs, and none are taken from Airtasker or anyone else. Which task gets which pictures is decided in `lib/seed.ts` and is the same every run. The list card shows the first photo with a "+N" count, and the task page has a gallery with a full size viewer (arrow keys and Escape work). Photos sit in the `task_photos` table.
+
+Real uploads are not built. They need object storage, size and type limits, stripping of location data from the files, and some form of image moderation before anyone else can see them.
 
 ## Translations
 

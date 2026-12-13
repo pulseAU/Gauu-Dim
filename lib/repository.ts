@@ -133,6 +133,19 @@ async function translationsFor(taskIds: string[] | null): Promise<Map<string, Ta
   return map;
 }
 
+async function photosFor(taskIds: string[] | null): Promise<Map<string, string[]>> {
+  const db = await getDb();
+  const rows = await db.query<{ task_id: string; url: string }>(
+    taskIds
+      ? `SELECT task_id, url FROM task_photos WHERE task_id IN (${taskIds.map((_, i) => `$${i + 1}`).join(", ")}) ORDER BY position`
+      : "SELECT task_id, url FROM task_photos ORDER BY task_id, position",
+    taskIds ?? [],
+  );
+  const map = new Map<string, string[]>();
+  for (const r of rows) map.set(r.task_id, [...(map.get(r.task_id) ?? []), r.url]);
+  return map;
+}
+
 export async function listTasks(): Promise<TaskListItem[]> {
   const db = await getDb();
   const rows = await db.query<TaskRow & { offer_count: number }>(
@@ -143,9 +156,11 @@ export async function listTasks(): Promise<TaskListItem[]> {
   );
   const people = await profilesById(rows.map((r) => r.poster_id));
   const translations = await translationsFor(null);
+  const photos = await photosFor(null);
   return rows.map((r) => ({
     ...toTask(r),
     translations: translations.get(r.id),
+    photos: photos.get(r.id),
     offerCount: Number(r.offer_count),
     poster: people.get(r.poster_id) as Profile,
   }));
@@ -155,7 +170,11 @@ export async function getTaskDetail(slug: string): Promise<TaskDetail | null> {
   const db = await getDb();
   const rows = await db.query<TaskRow>(`SELECT ${TASK_COLUMNS} FROM tasks t WHERE t.slug = $1`, [slug]);
   if (!rows.length) return null;
-  const task = { ...toTask(rows[0]), translations: (await translationsFor([rows[0].id])).get(rows[0].id) };
+  const task = {
+    ...toTask(rows[0]),
+    translations: (await translationsFor([rows[0].id])).get(rows[0].id),
+    photos: (await photosFor([rows[0].id])).get(rows[0].id),
+  };
 
   const offerRows = await db.query<{
     id: string; task_id: string; tasker_id: string; message: string;

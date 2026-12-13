@@ -105,4 +105,15 @@ CREATE TABLE task_translations (
 );
 `,
   },
+  {
+    id: "003_task_photos",
+    sql: `
+CREATE TABLE task_photos (
+  task_id   text NOT NULL REFERENCES tasks(id) ON DELETE CASCADE,
+  position  integer NOT NULL,
+  url       text NOT NULL,
+  PRIMARY KEY (task_id, position)
+);
+`,
+  },
 ];

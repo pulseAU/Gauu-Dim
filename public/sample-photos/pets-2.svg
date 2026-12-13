@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480" width="640" height="480" role="img">
+<defs>
+  <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dfeaf1"/><stop offset="1" stop-color="#c8dbe7"/></linearGradient>
+  <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a9b9c6"/><stop offset="1" stop-color="#8fa2b2"/></linearGradient>
+  <linearGradient id="glow" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0.35"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+</defs>
+<rect width="640" height="335" fill="url(#wall)"/>
+<rect y="335" width="640" height="145" fill="url(#floor)"/>
+<rect y="327" width="640" height="8" fill="#000" opacity="0.07"/>
+<g><rect x="420" y="52" width="170" height="150" rx="4" fill="#cfe8f7"/><rect x="420" y="52" width="170" height="150" rx="4" fill="url(#glow)"/><path d="M505 52V202M420 127H590" stroke="#f6fbff" stroke-width="7"/><rect x="420" y="52" width="170" height="150" rx="4" fill="none" stroke="#f6fbff" stroke-width="7"/></g><ellipse cx="320" cy="395" rx="200" ry="14" fill="#000" opacity="0.2"/>
+<g><rect x="190" y="250" width="260" height="140" rx="40" fill="#8f8f98"/><rect x="190" y="250" width="260" height="140" rx="40" fill="#fff" opacity="0.08"/><path d="M240 160L262 96L296 138Z M344 138L378 96L400 160Z" fill="#8f8f98"/><ellipse cx="320" cy="200" rx="96" ry="84" fill="#8f8f98"/><path d="M252 150L264 120L284 142Z M356 142L376 120L388 150Z" fill="#f2b8b8" opacity="0.7"/>
+<ellipse cx="320" cy="222" rx="40" ry="28" fill="#fff" opacity="0.72"/>
+<circle cx="284" cy="190" r="12" fill="#222"/><circle cx="356" cy="190" r="12" fill="#222"/><circle cx="288" cy="186" r="4" fill="#fff"/><circle cx="360" cy="186" r="4" fill="#fff"/>
+<ellipse cx="320" cy="212" rx="14" ry="10" fill="#222"/><path d="M320 222v12M306 238q14 12 28 0" fill="none" stroke="#222" stroke-width="4" stroke-linecap="round"/></g>
+<g><circle cx="320" cy="262" r="42" fill="none" stroke="#2a9d8f" stroke-width="10"/><circle cx="320" cy="312" r="14" fill="#e9c46a" stroke="#264653" stroke-width="3"/></g>
+<g><ellipse cx="520" cy="385" rx="52" ry="12" fill="#2a9d8f"/><ellipse cx="520" cy="378" rx="40" ry="8" fill="#264653" opacity="0.3"/></g></svg>

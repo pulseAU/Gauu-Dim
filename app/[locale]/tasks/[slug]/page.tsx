@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import Avatar from "@/components/Avatar";
 import TaskMapLoader from "@/components/TaskMapLoader";
+import PhotoGallery from "@/components/PhotoGallery";
 import TaskTabs from "@/components/TaskTabs";
 import { TaskDescription, TaskTitle, TranslationNotice, TranslationProvider } from "@/components/Translation";
 import { statusText, timeOfDayText, timingText } from "@/components/TaskMeta";
@@ -101,6 +102,13 @@ export default async function TaskPage({ params }: { params: Params }) {
           <h2>{dict.task.details}</h2>
           <TaskDescription />
         </section>
+
+        {task.photos?.length ? (
+          <section className="detail__section">
+            <h2>{dict.task.photos(task.photos.length)}</h2>
+            <PhotoGallery photos={task.photos} locale={locale} label={category} />
+          </section>
+        ) : null}
 
         {access ? (
           <section className="detail__section">
