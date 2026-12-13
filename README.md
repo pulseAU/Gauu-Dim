@@ -10,15 +10,26 @@ Slices 1 and 2 are built. You can browse tasks, view a task, log in with a Hong 
 
 | Area | State |
 | --- | --- |
-| Browse page with list, map, filters and sort | Done |
+| Browse page with list, map, filters and sort | Done. The list follows the map, with a switch to turn that off |
 | Task detail with offers, questions and access details | Done |
 | zh-HK and English routing and strings | Done |
+| Task text in both languages, with a show original switch | Done for the sample data. New posts are not translated yet |
 | Postgres storage, migrations and sample data | Done |
 | Phone login with a one time code, sessions, display name | Done, but no real SMS or WhatsApp provider yet |
 | Post a task wizard (title and date, location, details, budget) | Done |
 | Making offers, accepting, chat | Not started, the button is disabled |
 | Payments and payouts | Not started |
 | Reviews, notifications, admin tools | Not started |
+
+## Sample data
+
+There are 69 invented tasks across 15 categories and all 18 districts, posted by 10 invented people. About two thirds have a translation into the other language, written by hand to stand in for automatic translation. The rest are deliberately left in their original language so you can see both cases. The tasks live in `lib/seed.ts` and `lib/seed-tasks.ts`. When the sample set changes, the app reloads the sample rows on next start and leaves real tasks alone.
+
+## Translations
+
+A task keeps the language its poster wrote it in. If a translation exists, people reading the site in the other language see it by default, marked "Translated", and the task page has a switch to see the original. Search looks at both versions. Translations sit in the `task_translations` table.
+
+Nothing translates new posts yet. A task someone posts today has no translation, so people in the other language see the original. To add it, call a translation service from `createTaskAction` in `app/[locale]/tasks/new/actions.ts` after the task is saved, and insert the result into `task_translations`. Check cost, quality and privacy first, because the task text is sent to that service.
 
 ## Run it
 

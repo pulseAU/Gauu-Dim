@@ -3,6 +3,7 @@ import Avatar from "./Avatar";
 import { statusText, timeOfDayText, timingText } from "./TaskMeta";
 import { categoryById, districtById } from "@/lib/reference";
 import { categoryLabel, districtLabel, formatHKD } from "@/lib/format";
+import { localizedText } from "@/lib/localize";
 import type { Dict } from "@/lib/i18n";
 import type { Locale, TaskListItem } from "@/lib/types";
 
@@ -16,6 +17,7 @@ interface Props {
 
 export default function TaskCard({ task, locale, dict, active, onHover }: Props) {
   const category = categoryLabel(categoryById(task.categoryId), locale);
+  const text = localizedText(task, locale);
   const place = task.remote ? dict.task.remote : `${districtLabel(districtById(task.districtId), locale)}`;
 
   return (
@@ -29,14 +31,15 @@ export default function TaskCard({ task, locale, dict, active, onHover }: Props)
       onBlur={() => onHover(null)}
     >
       <div className="card__top">
-        <h3 className="card__title" lang={task.lang}>
-          {task.title}
+        <h3 className="card__title" lang={text.translated ? locale : task.lang}>
+          {text.title}
         </h3>
         <span className="card__price">{formatHKD(task.budget, locale)}</span>
       </div>
       <ul className="card__facts">
         <li>
           <span className="card__category">{category}</span>
+          {text.translated ? <span className="card__translated">{dict.task.translatedTag}</span> : null}
         </li>
         <li>{place}</li>
         <li>

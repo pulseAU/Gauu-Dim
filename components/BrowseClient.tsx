@@ -3,9 +3,11 @@
 import { useMemo, useState } from "react";
 import TaskCard from "./TaskCard";
 import TaskMapLoader from "./TaskMapLoader";
+import type { MapBounds } from "./TaskMap";
 import { CATEGORIES, DISTRICTS } from "@/lib/reference";
 import { categoryLabel, districtLabel, formatHKD } from "@/lib/format";
 import { getDict } from "@/lib/i18n";
+import { searchText } from "@/lib/localize";
 import type { Locale, TaskListItem } from "@/lib/types";
 
 type Sort = "newest" | "priceLow" | "priceHigh" | "offers";
@@ -22,6 +24,8 @@ export default function BrowseClient({ tasks, locale }: { tasks: TaskListItem[];
   const [sort, setSort] = useState<Sort>("newest");
   const [activeId, setActiveId] = useState<string | null>(null);
   const [mobileView, setMobileView] = useState<"list" | "map">("list");
+  const [mapSearch, setMapSearch] = useState(true);
+  const [bounds, setBounds] = useState<MapBounds | null>(null);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -31,8 +35,7 @@ export default function BrowseClient({ tasks, locale }: { tasks: TaskListItem[];
       if (district && t.districtId !== district) return false;
       if (maxPrice && t.budget > maxPrice) return false;
       if (q) {
-        const haystack = `${t.title} ${t.description}`.toLowerCase();
-        if (!haystack.includes(q)) return false;
+        if (!searchText(t).includes(q)) return false;
       }
       return true;
     });
@@ -44,6 +47,7 @@ export default function BrowseClient({ tasks, locale }: { tasks: TaskListItem[];
     return sorted;
   }, [tasks, query, category, district, maxPrice, openOnly, sort]);
 
+  // Every task that matches the filters gets a pin. The list may show fewer of them.
   const points = useMemo(
     () =>
       filtered
@@ -51,6 +55,17 @@ export default function BrowseClient({ tasks, locale }: { tasks: TaskListItem[];
         .map((t) => ({ id: t.id, lat: t.lat, lng: t.lng, label: formatHKD(t.budget, locale) })),
     [filtered, locale],
   );
+
+  // With "update the list as I move the map" on, the list follows the visible map area.
+  // Remote tasks have no place on the map, so they are always listed.
+  const visible = useMemo(() => {
+    if (!mapSearch || !bounds) return filtered;
+    return filtered.filter(
+      (t) =>
+        t.remote ||
+        (t.lat >= bounds.south && t.lat <= bounds.north && t.lng >= bounds.west && t.lng <= bounds.east),
+    );
+  }, [filtered, mapSearch, bounds]);
 
   const remoteCount = filtered.filter((t) => t.remote).length;
   const hasFilters = query !== "" || category !== "" || district !== "" || maxPrice !== 0 || !openOnly;
@@ -153,26 +168,36 @@ export default function BrowseClient({ tasks, locale }: { tasks: TaskListItem[];
       <div className={`browse__body browse__body--${mobileView}`}>
         <section className="browse__list" aria-label={dict.browse.title}>
           <div className="browse__count" aria-live="polite">
-            <strong>{dict.browse.results(filtered.length)}</strong>
+            <strong>{dict.browse.results(visible.length)}</strong>
             {hasFilters ? (
               <button type="button" className="link-button" onClick={clearFilters}>
                 {dict.browse.clear}
               </button>
             ) : null}
           </div>
-          {filtered.length === 0 ? (
-            <p className="empty">{dict.browse.noResults}</p>
+          {visible.length === 0 ? (
+            <p className="empty">{filtered.length > 0 && mapSearch ? dict.browse.noResultsMap : dict.browse.noResults}</p>
           ) : (
-            filtered.map((t) => (
+            visible.map((t) => (
               <TaskCard key={t.id} task={t} locale={locale} dict={dict} active={t.id === activeId} onHover={setActiveId} />
             ))
           )}
         </section>
         <section className="browse__map" aria-label={dict.browse.showMap}>
-          <TaskMapLoader points={points} activeId={activeId} onSelect={selectFromMap} ariaLabel={dict.browse.showMap} />
+          <TaskMapLoader
+            points={points}
+            activeId={activeId}
+            onSelect={selectFromMap}
+            onBoundsChange={setBounds}
+            ariaLabel={dict.browse.showMap}
+          />
+          <label className="map-toggle">
+            <input type="checkbox" checked={mapSearch} onChange={(e) => setMapSearch(e.target.checked)} />
+            {dict.browse.mapSearch}
+          </label>
           <p className="map-note">
             {dict.browse.mapNote}
-            {remoteCount > 0 ? ` ${dict.task.remote}, ${remoteCount}.` : ""}
+            {mapSearch && remoteCount > 0 ? ` ${dict.browse.remoteListed(remoteCount)}.` : ""}
           </p>
         </section>
       </div>

@@ -14,7 +14,12 @@ export const CATEGORIES: Category[] = [
   { id: "tutoring", en: "Tutoring", zh: "補習" },
   { id: "pets", en: "Pet sitting and walking", zh: "寵物照顧" },
   { id: "photo", en: "Photo and video", zh: "攝影及錄影" },
-  { id: "design", en: "Design and IT", zh: "設計及資訊科技" },
+  { id: "design", en: "Design and web", zh: "設計及網頁" },
+  { id: "tech", en: "Computer and phone help", zh: "電腦及手機支援" },
+  { id: "admin", en: "Admin, writing and translation", zh: "文書及翻譯" },
+  { id: "gardening", en: "Plants and gardening", zh: "園藝及植物" },
+  { id: "events", en: "Events and party help", zh: "活動及派對幫手" },
+  { id: "fitness", en: "Fitness and coaching", zh: "健身及教練" },
 ];
 
 /** The 18 districts of Hong Kong with approximate centres. */

@@ -93,4 +93,16 @@ CREATE TABLE questions (
 CREATE INDEX questions_task_idx ON questions (task_id);
 `,
   },
+  {
+    id: "002_task_translations",
+    sql: `
+CREATE TABLE task_translations (
+  task_id      text NOT NULL REFERENCES tasks(id) ON DELETE CASCADE,
+  lang         text NOT NULL,
+  title        text NOT NULL,
+  description  text NOT NULL,
+  PRIMARY KEY (task_id, lang)
+);
+`,
+  },
 ];

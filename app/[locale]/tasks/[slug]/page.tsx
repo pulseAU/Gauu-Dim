@@ -4,10 +4,12 @@ import type { Metadata } from "next";
 import Avatar from "@/components/Avatar";
 import TaskMapLoader from "@/components/TaskMapLoader";
 import TaskTabs from "@/components/TaskTabs";
+import { TaskDescription, TaskTitle, TranslationNotice, TranslationProvider } from "@/components/Translation";
 import { statusText, timeOfDayText, timingText } from "@/components/TaskMeta";
 import { categoryById, districtById } from "@/lib/reference";
 import { categoryLabel, districtLabel, formatHKD, formatRelative } from "@/lib/format";
 import { getDict, isLocale } from "@/lib/i18n";
+import { localizedText } from "@/lib/localize";
 import { getTaskDetail } from "@/lib/repository";
 
 export const dynamic = "force-dynamic";
@@ -19,7 +21,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   if (!isLocale(locale)) return {};
   const detail = await getTaskDetail(slug);
   if (!detail) return { title: getDict(locale).task.notFound };
-  return { title: `${detail.task.title} - ${formatHKD(detail.task.budget, locale)}` };
+  return { title: `${localizedText(detail.task, locale).title} - ${formatHKD(detail.task.budget, locale)}` };
 }
 
 export default async function TaskPage({ params }: { params: Params }) {
@@ -34,8 +36,16 @@ export default async function TaskPage({ params }: { params: Params }) {
   const district = districtLabel(districtById(task.districtId), locale);
   const access = task.access;
 
+  const translatedText = task.lang !== locale ? task.translations?.[locale] ?? null : null;
+
   return (
     <main className="detail">
+      <TranslationProvider
+        locale={locale}
+        taskLang={task.lang}
+        original={{ title: task.title, description: task.description }}
+        translated={translatedText}
+      >
       <div className="detail__main">
         <Link href={`/${locale}/tasks`} className="back-link">
           {dict.task.back}
@@ -46,9 +56,8 @@ export default async function TaskPage({ params }: { params: Params }) {
           <span className="detail__category">{category}</span>
         </div>
 
-        <h1 className="detail__title" lang={task.lang}>
-          {task.title}
-        </h1>
+        <TaskTitle />
+        <TranslationNotice />
 
         <dl className="facts">
           <div>
@@ -90,9 +99,7 @@ export default async function TaskPage({ params }: { params: Params }) {
 
         <section className="detail__section">
           <h2>{dict.task.details}</h2>
-          <p className="detail__description" lang={task.lang}>
-            {task.description}
-          </p>
+          <TaskDescription />
         </section>
 
         {access ? (
@@ -110,6 +117,7 @@ export default async function TaskPage({ params }: { params: Params }) {
 
         <TaskTabs offers={offers} questions={questions} locale={locale} taskLang={task.lang} />
       </div>
+      </TranslationProvider>
 
       {task.remote ? null : (
         <aside className="detail__map" aria-label={dict.browse.showMap}>

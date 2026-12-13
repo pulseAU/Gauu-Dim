@@ -9,10 +9,19 @@ import { buildSeed } from "./seed";
  */
 export async function seedSampleData(db: Db): Promise<void> {
   if (process.env.SEED_SAMPLE_DATA === "false") return;
-  const existing = await db.query<{ n: number }>("SELECT count(*)::int AS n FROM tasks");
-  if (existing[0]?.n > 0) return;
-
   const { profiles, tasks, offers, questions } = buildSeed();
+
+  // Load on an empty database, and reload the sample rows (never real ones) when the sample set changed.
+  const counts = await db.query<{ total: number; sample: number }>(
+    "SELECT count(*)::int AS total, (count(*) FILTER (WHERE is_sample))::int AS sample FROM tasks",
+  );
+  const { total, sample } = counts[0] ?? { total: 0, sample: 0 };
+  if (total > 0 && sample === tasks.length) return;
+  if (total > 0 && sample === 0) return;
+  if (sample > 0) {
+    await db.query("DELETE FROM tasks WHERE is_sample");
+    await db.query("DELETE FROM users WHERE is_sample");
+  }
 
   for (const p of profiles) {
     await db.query(
@@ -34,6 +43,16 @@ export async function seedSampleData(db: Db): Promise<void> {
         t.access?.floor ?? null, t.access?.lift ?? null, t.access?.loadingBay ?? null,
       ],
     );
+  }
+
+  for (const t of tasks) {
+    for (const [lang, text] of Object.entries(t.translations ?? {})) {
+      if (!text) continue;
+      await db.query(
+        "INSERT INTO task_translations (task_id, lang, title, description) VALUES ($1,$2,$3,$4)",
+        [t.id, lang, text.title, text.description],
+      );
+    }
   }
 
   for (const o of offers) {

@@ -1,5 +1,6 @@
 import { districtById } from "./reference";
-import type { Offer, Profile, Question, Task } from "./types";
+import { EXTRA_TRANSLATIONS, NEW_TASK_SEEDS, type TaskSeed } from "./seed-tasks";
+import type { Locale, Offer, Profile, Question, Task } from "./types";
 
 /**
  * Sample data only. Every task, person and message below is invented so the
@@ -23,36 +24,26 @@ const PROFILES: Profile[] = [
   { id: "p06", name: "Yan Yan K.", rating: 5.0, reviewCount: 140, completionRate: 99, idVerified: true, rebooked: 22 },
   { id: "p07", name: "Tom H.", rating: 4.5, reviewCount: 9, completionRate: 90, idVerified: false },
   { id: "p08", name: "Fiona W.", rating: 4.9, reviewCount: 53, completionRate: 96, idVerified: true, rebooked: 4 },
+  { id: "p09", name: "Hiu Tung L.", rating: 4.8, reviewCount: 76, completionRate: 98, idVerified: true, rebooked: 11 },
+  { id: "p10", name: "Raj P.", rating: 4.7, reviewCount: 41, completionRate: 95, idVerified: true, rebooked: 3 },
+  { id: "p11", name: "Mei Ling H.", rating: 5.0, reviewCount: 23, completionRate: 100, idVerified: false },
+  { id: "p12", name: "Kelvin O.", rating: 4.4, reviewCount: 12, completionRate: 88, idVerified: false },
+  { id: "p13", name: "Sara A.", rating: 4.9, reviewCount: 105, completionRate: 99, idVerified: true, rebooked: 17 },
+  { id: "p14", name: "Chun Fai T.", rating: 4.6, reviewCount: 34, completionRate: 93, idVerified: true, rebooked: 2 },
   // People who mostly post tasks
   { id: "c01", name: "Alex T.", rating: 4.9, reviewCount: 12, completionRate: 100, idVerified: true },
   { id: "c02", name: "Chloe M.", rating: 5.0, reviewCount: 5, completionRate: 100, idVerified: false },
   { id: "c03", name: "David Y.", rating: 4.8, reviewCount: 21, completionRate: 100, idVerified: true },
   { id: "c04", name: "Sandy P.", rating: 4.7, reviewCount: 8, completionRate: 100, idVerified: false },
+  { id: "c05", name: "Nina W.", rating: 4.9, reviewCount: 15, completionRate: 100, idVerified: true },
+  { id: "c06", name: "Marcus L.", rating: 4.8, reviewCount: 9, completionRate: 100, idVerified: false },
+  { id: "c07", name: "Grace H.", rating: 5.0, reviewCount: 27, completionRate: 100, idVerified: true },
+  { id: "c08", name: "Jonathan K.", rating: 4.6, reviewCount: 6, completionRate: 100, idVerified: false },
+  { id: "c09", name: "Yuki S.", rating: 4.9, reviewCount: 18, completionRate: 100, idVerified: true },
+  { id: "c10", name: "Brian C.", rating: 4.7, reviewCount: 11, completionRate: 100, idVerified: false },
 ];
 
 const TASKERS = PROFILES.filter((p) => p.id.startsWith("p"));
-
-interface TaskSeed {
-  id: string;
-  slug: string;
-  title: string;
-  description: string;
-  lang: "zh-HK" | "en";
-  categoryId: string;
-  districtId: string;
-  area: string;
-  dx?: number;
-  dy?: number;
-  remote?: boolean;
-  timing: { type: "on" | "before" | "flexible"; inDays?: number };
-  timeOfDay?: "morning" | "afternoon" | "evening" | "anytime";
-  budget: number;
-  status?: "open" | "assigned" | "completed";
-  postedMinutesAgo: number;
-  posterId: string;
-  access?: { floor?: number; lift?: boolean; loadingBay?: boolean };
-  offers: number;
-}
 
 const TASK_SEEDS: TaskSeed[] = [
   {
@@ -220,6 +211,33 @@ const OFFER_TEXT_ZH = [
 const AVAILABILITY_EN = ["Today", "Tomorrow", "This week", "Weekends only", "Evenings"];
 const AVAILABILITY_ZH = ["今日", "聽日", "今個星期", "只限週末", "晚上"];
 
+const ALL_SEEDS: TaskSeed[] = [...TASK_SEEDS, ...NEW_TASK_SEEDS];
+
+/** Repeatable offset from the district centre, up to about 1 km, so pins don't stack. */
+function spread(s: TaskSeed): [number, number] {
+  if (s.dx !== undefined || s.dy !== undefined) return [s.dx ?? 0, s.dy ?? 0];
+  let h = 2166136261;
+  for (let i = 0; i < s.id.length; i++) {
+    h ^= s.id.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  const a = ((h >>> 0) % 1000) / 1000 - 0.5;
+  const b = (((h >>> 9) >>> 0) % 1000) / 1000 - 0.5;
+  return [a * 0.02, b * 0.016];
+}
+
+/** Slug from the English title, whichever language the task was written in. */
+function makeSlug(s: TaskSeed): string {
+  const english = s.lang === "en" ? s.title : s.tr?.[0] ?? EXTRA_TRANSLATIONS[s.id]?.[0] ?? "";
+  const base = english
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 55)
+    .replace(/-+$/, "");
+  return base ? `${base}-${s.id}` : `task-${s.id}`;
+}
+
 function isoDate(now: number, inDays: number): string {
   // Hong Kong is UTC+8, shift before taking the calendar date.
   return new Date(now + 8 * 3600_000 + inDays * 86_400_000).toISOString().slice(0, 10);
@@ -228,19 +246,23 @@ function isoDate(now: number, inDays: number): string {
 export function buildSeed(now: number = Date.now()): SeedData {
   const ago = (minutes: number) => new Date(now - minutes * 60_000).toISOString();
 
-  const tasks: Task[] = TASK_SEEDS.map((s) => {
+  const tasks: Task[] = ALL_SEEDS.map((s) => {
     const district = districtById(s.districtId);
+    const tr = s.tr ?? EXTRA_TRANSLATIONS[s.id];
+    const otherLang: Locale = s.lang === "en" ? "zh-HK" : "en";
+    const [dx, dy] = spread(s);
     return {
       id: s.id,
-      slug: s.slug,
+      slug: s.slug ?? makeSlug(s),
+      translations: tr ? { [otherLang]: { title: tr[0], description: tr[1] } } : undefined,
       title: s.title,
       description: s.description,
       lang: s.lang,
       categoryId: s.categoryId,
       districtId: s.districtId,
       area: s.area,
-      lat: (district?.lat ?? 22.32) + (s.dy ?? 0),
-      lng: (district?.lng ?? 114.17) + (s.dx ?? 0),
+      lat: (district?.lat ?? 22.32) + dy,
+      lng: (district?.lng ?? 114.17) + dx,
       remote: s.remote ?? false,
       timing:
         s.timing.type === "flexible"
@@ -256,7 +278,7 @@ export function buildSeed(now: number = Date.now()): SeedData {
   });
 
   const offers: Offer[] = [];
-  TASK_SEEDS.forEach((s, ti) => {
+  ALL_SEEDS.forEach((s, ti) => {
     for (let i = 0; i < s.offers; i++) {
       const tasker = TASKERS[(ti + i * 3) % TASKERS.length];
       const textIndex = (ti + i) % OFFER_TEXT_EN.length;

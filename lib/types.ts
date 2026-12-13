@@ -65,6 +65,8 @@ export interface Task {
   postedAt: string;
   posterId: string;
   access?: AccessInfo;
+  /** Title and description in the other language, when a translation exists. */
+  translations?: Partial<Record<Locale, { title: string; description: string }>>;
 }
 
 export interface Offer {
