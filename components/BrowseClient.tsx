@@ -8,7 +8,7 @@ import TaskCard from "./TaskCard";
 import TaskMapLoader from "./TaskMapLoader";
 import type { MapBounds } from "./TaskMap";
 import { CATEGORIES, districtById } from "@/lib/reference";
-import { formatHKD } from "@/lib/format";
+import { categoryLabel, formatHKD } from "@/lib/format";
 import { getDict } from "@/lib/i18n";
 import { searchText } from "@/lib/localize";
 import type { Locale, TaskListItem } from "@/lib/types";
@@ -34,7 +34,6 @@ export default function BrowseClient({ tasks, locale }: { tasks: TaskListItem[];
   }));
   const [sort, setSort] = useState<Sort>("newest");
   const [sheetOpen, setSheetOpen] = useState(false);
-  const [searchOpen, setSearchOpen] = useState(() => (params.get("q") ?? "") !== "");
   const [activeId, setActiveId] = useState<string | null>(null);
   const [mobileView, setMobileView] = useState<"list" | "map">("list");
   const [mapSearch, setMapSearch] = useState(true);
@@ -109,44 +108,25 @@ export default function BrowseClient({ tasks, locale }: { tasks: TaskListItem[];
 
   return (
     <main className="browse">
-      <div className="bar" role="search">
-        <div className="bar__title">
-          <h1>{dict.browse.title}</h1>
-          <div className="bar__icons">
-            <button
-              type="button"
-              className="icon-button"
-              aria-label={dict.filters.searchToggle}
-              aria-expanded={searchOpen}
-              onClick={() => setSearchOpen((v) => !v)}
-            >
-              <Icon name="search" size={24} />
-            </button>
-            <button
-              type="button"
-              className="icon-button bar__viewtoggle"
-              aria-label={mobileView === "list" ? dict.browse.showMap : dict.browse.showList}
-              onClick={() => setMobileView(mobileView === "list" ? "map" : "list")}
-            >
-              <Icon name={mobileView === "list" ? "map" : "list"} size={24} />
-            </button>
-          </div>
-        </div>
-        <input
-          className={`bar__search${searchOpen ? " is-open" : ""}`}
-          type="search"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder={dict.browse.searchPlaceholder}
-          aria-label={dict.browse.searchPlaceholder}
-        />
-        <div className="bar__row">
-          <button type="button" className="bar__filter" onClick={() => setSheetOpen(true)} aria-haspopup="dialog">
-            <Icon name="filter" size={20} />
+      <div className="qbar" role="search">
+        <h1 className="sr-only">{dict.browse.title}</h1>
+        <label className="qbar__search">
+          <Icon name="search" size={20} />
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder={dict.browse.searchPlaceholder}
+            aria-label={dict.browse.searchPlaceholder}
+          />
+        </label>
+        <div className="qbar__chips">
+          <button type="button" className="chipbtn chipbtn--filter" onClick={() => setSheetOpen(true)} aria-haspopup="dialog">
+            <Icon name="filter" size={18} />
             <span>{dict.filters.button}</span>
-            {filterCount > 0 ? <span className="bar__badge" aria-label={dict.filters.active(filterCount)}>{filterCount}</span> : null}
+            {filterCount > 0 ? <span className="chipbtn__badge" aria-label={dict.filters.active(filterCount)}>{filterCount}</span> : null}
           </button>
-          <label className="bar__sort">
+          <label className="chipbtn chipbtn--sort">
             <span className="sr-only">{dict.browse.sort}</span>
             <select value={sort} onChange={(e) => setSort(e.target.value as Sort)}>
               <option value="newest">{dict.browse.sortNewest}</option>
@@ -155,6 +135,30 @@ export default function BrowseClient({ tasks, locale }: { tasks: TaskListItem[];
               <option value="offers">{dict.browse.sortOffers}</option>
             </select>
           </label>
+          <span className="qbar__sep" aria-hidden="true" />
+          <button
+            type="button"
+            className={`chipbtn${filters.categories.length === 0 ? " is-on" : ""}`}
+            aria-pressed={filters.categories.length === 0}
+            onClick={() => patch({ categories: [] })}
+          >
+            {dict.browse.allChip}
+          </button>
+          {CATEGORIES.map((c) => {
+            const on = filters.categories.includes(c.id);
+            return (
+              <button
+                key={c.id}
+                type="button"
+                className={`chipbtn${on ? " is-on" : ""}`}
+                aria-pressed={on}
+                onClick={() => patch({ categories: on ? filters.categories.filter((x) => x !== c.id) : [...filters.categories, c.id] })}
+              >
+                <Icon name={c.id} size={16} />
+                <span>{categoryLabel(c, locale)}</span>
+              </button>
+            );
+          })}
         </div>
       </div>
 
@@ -171,9 +175,11 @@ export default function BrowseClient({ tasks, locale }: { tasks: TaskListItem[];
           {visible.length === 0 ? (
             <p className="empty">{filtered.length > 0 && mapSearch ? dict.browse.noResultsMap : dict.browse.noResults}</p>
           ) : (
-            visible.map((t) => (
-              <TaskCard key={t.id} task={t} locale={locale} dict={dict} active={t.id === activeId} onHover={setActiveId} />
-            ))
+            <div className="tilegrid">
+              {visible.map((t) => (
+                <TaskCard key={t.id} task={t} locale={locale} dict={dict} active={t.id === activeId} onHover={setActiveId} />
+              ))}
+            </div>
           )}
         </section>
         <section className="browse__map" aria-label={dict.browse.showMap}>
@@ -193,6 +199,14 @@ export default function BrowseClient({ tasks, locale }: { tasks: TaskListItem[];
             {mapSearch && remoteCount > 0 ? ` ${dict.browse.remoteListed(remoteCount)}.` : ""}
           </p>
         </section>
+      </div>
+      <div className="viewpill" role="group" aria-label={dict.browse.title}>
+        <button type="button" aria-pressed={mobileView === "list"} className={mobileView === "list" ? "is-on" : ""} onClick={() => setMobileView("list")}>
+          <Icon name="list" size={18} />{dict.browse.showList}
+        </button>
+        <button type="button" aria-pressed={mobileView === "map"} className={mobileView === "map" ? "is-on" : ""} onClick={() => setMobileView("map")}>
+          <Icon name="map" size={18} />{dict.browse.showMap}
+        </button>
       </div>
       {sheetOpen && (
         <FiltersSheet

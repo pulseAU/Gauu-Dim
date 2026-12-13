@@ -21,7 +21,7 @@ export default async function Header({ locale, dict }: { locale: Locale; dict: D
           <Link href={`/${locale}/tasks`} className="site-nav__link site-nav__wide">{dict.nav.browse}</Link>
           <Link href={`/${locale}/my-tasks`} className="site-nav__link site-nav__wide">{dict.nav.myTasks}</Link>
           <Link href={`/${locale}/messages`} className="site-nav__link site-nav__wide">{dict.nav.messages}</Link>
-          <Link href={`/${locale}/tasks/new`} className="button button--small site-nav__wide">{dict.nav.post}</Link>
+          <Link href={`/${locale}/tasks/new`} className="button button--post button--small site-nav__wide">{dict.nav.post}</Link>
           {user ? (
             <Link href={`/${locale}/account`} className="site-nav__link site-nav__wide site-nav__user">
               {user.displayName || dict.nav.account}

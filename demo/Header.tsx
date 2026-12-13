@@ -15,7 +15,8 @@ export default function Header({ locale, dict }: { locale: Locale; dict: Dict })
         <nav className="site-nav" aria-label="Main">
           <Link href={`/${locale}/tasks`} className="site-nav__link site-nav__wide">{dict.nav.browse}</Link>
           <Link href={`/${locale}/messages`} className="site-nav__link site-nav__wide">{dict.nav.messages}</Link>
-          <Link href={`/${locale}/account`} className="site-nav__link site-nav__wide">{dict.nav.account}</Link>
+          <Link href={`/${locale}/my-tasks`} className="site-nav__link site-nav__wide">{dict.nav.myTasks}</Link>
+          <Link href={`/${locale}/tasks/new`} className="button button--post button--small site-nav__wide">{dict.nav.post}</Link>
           <LanguageSwitch locale={locale} label={dict.nav.language} />
         </nav>
       </div>
