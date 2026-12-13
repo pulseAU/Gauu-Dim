@@ -1,0 +1,51 @@
+#!/usr/bin/env bash
+# Builds a static, read-only demo (browse and task pages with the invented sample data)
+# that can be hosted on GitHub Pages. Run from the repository root:  bash demo/build.sh
+# The result is written to ./demo-out. The real app is never modified.
+set -euo pipefail
+
+ROOT="$(pwd)"
+WORK="$(mktemp -d)"
+trap 'rm -rf "$WORK"' EXIT
+
+tar --exclude=node_modules --exclude=.next --exclude=.git --exclude=.data --exclude=demo \
+    --exclude=demo-out --exclude=out -cf - . | tar -xf - -C "$WORK"
+ln -s "$ROOT/node_modules" "$WORK/node_modules"
+cd "$WORK"
+
+# Remove everything that needs a server (login, posting, database).
+rm -rf "app/[locale]/login" "app/[locale]/welcome" "app/[locale]/tasks/new" "app/[locale]/auth-actions.ts" \
+       components/LoginForm.tsx components/NameForm.tsx components/PostTaskWizard.tsx \
+       lib/auth.ts lib/otp-sender.ts lib/db.ts lib/migrations.ts lib/seed-db.ts lib/post-task.ts lib/phone.ts
+
+cp "$ROOT/demo/Header.tsx" components/Header.tsx
+cp "$ROOT/demo/repository.ts" lib/repository.ts
+cp "$ROOT/demo/next.config.mjs" next.config.mjs
+mkdir -p public && cp "$ROOT/demo/index.html" public/index.html
+
+# Pages are rendered once at build time instead of on every request.
+grep -rl 'export const dynamic = "force-dynamic";' app | xargs sed -i '/export const dynamic = "force-dynamic";/d'
+
+cat >> "app/[locale]/layout.tsx" <<'TS'
+
+export const dynamicParams = false;
+export function generateStaticParams() {
+  return [{ locale: "zh-HK" }, { locale: "en" }];
+}
+TS
+
+cat >> "app/[locale]/tasks/[slug]/page.tsx" <<'TS'
+
+export const dynamicParams = false;
+export async function generateStaticParams() {
+  const { buildSeed } = await import("@/lib/seed");
+  const slugs = buildSeed().tasks.map((t) => t.slug);
+  return ["zh-HK", "en"].flatMap((locale) => slugs.map((slug) => ({ locale, slug })));
+}
+TS
+
+npx next build
+rm -rf "$ROOT/demo-out"
+cp -r out "$ROOT/demo-out"
+touch "$ROOT/demo-out/.nojekyll"
+echo "Demo written to demo-out/"

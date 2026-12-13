@@ -37,6 +37,10 @@ In development the login code is printed to the terminal running `npm run dev`. 
 
 Other commands are `npm run typecheck`, `npm run build` and `npm start`.
 
+## Static demo on GitHub Pages
+
+`bash demo/build.sh` builds a read-only copy of the site (browse and task pages, invented sample data, no login or posting) into `demo-out/`. It works on a copy, so the real app is untouched. The output is published from the `gh-pages` branch at https://pulseau.github.io/Gauu-Dim/. The sample dates are fixed at build time, so rebuild and push the branch now and then to keep "35 minutes ago" and the due dates looking current.
+
 ## Configuration
 
 All settings are environment variables. Put local values in `.env.local`, which is git ignored. Never commit real values, because this repository is public.
