@@ -14,7 +14,7 @@ Slices 1 and 2 are built. You can browse tasks, view a task, log in with a Hong 
 | Task detail with offers, questions and access details | Done |
 | zh-HK and English routing and strings | Done |
 | Task photos (thumbnail on the list, gallery and viewer on the task page) | Done for the sample data. Posters can't upload photos yet |
-| Task text in both languages, with a show original switch | Done for the sample data. New posts are not translated yet |
+| Task text in both languages, with a show original switch | Sample data has hand written translations. Any other task gets a Translate button once a service key is set |
 | Postgres storage, migrations and sample data | Done |
 | Phone login with a one time code, sessions, display name | Done, but no real SMS or WhatsApp provider yet |
 | Post a task wizard (title and date, location, details, budget) | Done |
@@ -36,7 +36,13 @@ Real uploads are not built. They need object storage, size and type limits, stri
 
 A task keeps the language its poster wrote it in. If a translation exists, people reading the site in the other language see it by default, marked "Translated", and the task page has a switch to see the original. Search looks at both versions. Translations sit in the `task_translations` table.
 
-Nothing translates new posts yet. A task someone posts today has no translation, so people in the other language see the original. To add it, call a translation service from `createTaskAction` in `app/[locale]/tasks/new/actions.ts` after the task is saved, and insert the result into `task_translations`. Check cost, quality and privacy first, because the task text is sent to that service.
+If a task has no translation in the language you are reading, the task page shows a **Translate** button (when a service is configured). One click sends the title and description to DeepL, saves the result in `task_translations` and shows it with the usual "Translated" tag. It happens once per task per language, so later readers get the saved text for free. The code is in `app/[locale]/tasks/[slug]/actions.ts`, and the service sits behind one small interface in `lib/translate/provider.ts`, so Google or another service can be added there.
+
+Set it up by creating a DeepL API Free key and putting it in `DEEPL_AUTH_KEY`, in `.env.local` or in your host's settings. With no key the button simply doesn't appear. Anyone can press the button, so a monthly character cap protects the free allowance. It defaults to 400,000 characters (set `TRANSLATE_MONTHLY_CHAR_LIMIT` to change it), and once it's reached the button says translation is paused until next month. Characters are given back if the service fails. The cap counts calendar months in UTC, which may not line up exactly with DeepL's billing month.
+
+What I tested, using a fake DeepL server and not the real service, because the build environment can't reach DeepL. The request goes to `/v2/translate` with the key in the `Authorization` header, source `EN` or `ZH`, target `ZH-HANT` or `EN-GB`. The result is saved and still there after a reload, the cap pauses the button, and a failing service shows an error and refunds the characters. Check the first real translation by eye when you add a key, and check DeepL's current terms and limits.
+
+The GitHub Pages demo has no server, so it has no Translate button.
 
 ## Run it
 
@@ -68,6 +74,8 @@ All settings are environment variables. Put local values in `.env.local`, which 
 | `DATABASE_URL` | A Postgres connection string. When it's unset, the app uses the in-process database described above. |
 | `AUTH_SECRET` | A long random string used to hash one time codes. Required in production, the app refuses to start login without it. |
 | `AUTH_DEV_SHOW_CODE` | Set to `true` to show the one time code on the login page. Development and demos only. It must never be on for real users. |
+| `DEEPL_AUTH_KEY` | Your DeepL API key. Turns on the Translate button. Keys ending in `:fx` use the free plan host. Never commit it. |
+| `TRANSLATE_MONTHLY_CHAR_LIMIT` | Characters translated per month before the button pauses. Defaults to 400000. |
 | `SEED_SAMPLE_DATA` | Set to `false` to skip loading the invented sample tasks into an empty database. |
 | `PGLITE_DIR` | Where the in-process database keeps its files. Defaults to `.data/pglite`. |
 
@@ -118,6 +126,7 @@ lib/format.ts                  HKD, dates, relative times
 
 - Add a real one time code provider in `lib/otp-sender.ts`, such as a WhatsApp Business template with an SMS fallback. Until then, login only works for people who can see the server console or when `AUTH_DEV_SHOW_CODE` is on.
 - Add rate limits by IP address and by phone number per hour. The current limits are per number only, and codes sent to someone else's phone cost money once SMS is real.
+- Tell people who post that their title and description may be sent to a translation service, on the posting form and in a privacy notice. Also add IP based limits on the Translate button, since the monthly cap stops overspend but not one person using it all up.
 - Move off the sample data banner, and set `SEED_SAMPLE_DATA=false` on a real deployment.
 - Check trademark and domain availability for the name.
 - Get legal advice on holding customer funds, contractor status and the Personal Data (Privacy) Ordinance before payments or ID checks go in.

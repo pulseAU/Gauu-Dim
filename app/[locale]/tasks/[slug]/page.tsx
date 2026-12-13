@@ -5,6 +5,7 @@ import Avatar from "@/components/Avatar";
 import TaskMapLoader from "@/components/TaskMapLoader";
 import PhotoGallery from "@/components/PhotoGallery";
 import TaskTabs from "@/components/TaskTabs";
+import TranslateControl from "@/components/TranslateControl";
 import { TaskDescription, TaskTitle, TranslationNotice, TranslationProvider } from "@/components/Translation";
 import { statusText, timeOfDayText, timingText } from "@/components/TaskMeta";
 import { categoryById, districtById } from "@/lib/reference";
@@ -59,6 +60,7 @@ export default async function TaskPage({ params }: { params: Params }) {
 
         <TaskTitle />
         <TranslationNotice />
+        <TranslateControl taskId={task.id} taskLang={task.lang} locale={locale} hasTranslation={!!translatedText} />
 
         <dl className="facts">
           <div>

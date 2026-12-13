@@ -1012,3 +1012,16 @@ a {
   color: #fff;
   font-size: 14px;
 }
+
+.translation-note--ask {
+  flex-wrap: wrap;
+}
+.translation-note--ask small {
+  color: var(--muted);
+}
+.translation-note__error {
+  flex-basis: 100%;
+  margin: 4px 0 0;
+  color: #b3261e;
+  font-size: 14px;
+}

@@ -116,4 +116,13 @@ CREATE TABLE task_photos (
 );
 `,
   },
+  {
+    id: "004_translation_usage",
+    sql: `
+CREATE TABLE translation_usage (
+  month  text PRIMARY KEY,
+  chars  integer NOT NULL DEFAULT 0
+);
+`,
+  },
 ];

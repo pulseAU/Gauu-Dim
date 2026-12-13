@@ -92,6 +92,14 @@ const en = {
     showingOriginal: "Showing the original text",
     showOriginal: "Show original",
     showTranslation: "Show translation",
+    translate: "Translate to English",
+    translating: "Translating...",
+    translateNote: "Uses an automatic translation service.",
+    translateErrors: {
+      limit: "Translation is paused for now because this month's allowance is used up. Please try again later.",
+      failed: "We couldn't translate this just now. Please try again in a moment.",
+      too_long: "This task is too long to translate automatically.",
+    },
   },
   time: { justNow: "just now" },
   auth: {
@@ -266,6 +274,14 @@ const zhHK: Dict = {
     showingOriginal: "正在顯示原文",
     showOriginal: "顯示原文",
     showTranslation: "顯示翻譯",
+    translate: "翻譯成中文",
+    translating: "翻譯緊...",
+    translateNote: "使用自動翻譯服務。",
+    translateErrors: {
+      limit: "呢個月嘅翻譯額度已經用晒，暫時停咗翻譯，請遲啲再試。",
+      failed: "而家翻譯唔到，請稍後再試。",
+      too_long: "呢個任務太長，無法自動翻譯。",
+    },
   },
   time: { justNow: "剛剛" },
   auth: {

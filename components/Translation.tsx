@@ -17,18 +17,20 @@ interface Ctx {
   translated: Texts | null;
   showOriginal: boolean;
   toggle: () => void;
+  /** Called after an on demand translation so the page switches to it. */
+  setTranslated: (t: Texts) => void;
 }
 
 const TranslationContext = createContext<Ctx | null>(null);
 
-function useTranslation(): Ctx {
+export function useTranslation(): Ctx {
   const ctx = useContext(TranslationContext);
   if (!ctx) throw new Error("Wrap in TranslationProvider");
   return ctx;
 }
 
 export function TranslationProvider({
-  locale, taskLang, original, translated, children,
+  locale, taskLang, original, translated: initialTranslated, children,
 }: {
   locale: Locale;
   taskLang: Locale;
@@ -37,9 +39,17 @@ export function TranslationProvider({
   children: React.ReactNode;
 }) {
   const [showOriginal, setShowOriginal] = useState(false);
+  const [translated, setTranslated] = useState<Texts | null>(initialTranslated);
   return (
     <TranslationContext.Provider
-      value={{ locale, taskLang, original, translated, showOriginal, toggle: () => setShowOriginal((v) => !v) }}
+      value={{
+        locale, taskLang, original, translated, showOriginal,
+        toggle: () => setShowOriginal((v) => !v),
+        setTranslated: (t) => {
+          setTranslated(t);
+          setShowOriginal(false);
+        },
+      }}
     >
       {children}
     </TranslationContext.Provider>

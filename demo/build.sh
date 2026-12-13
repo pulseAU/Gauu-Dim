@@ -16,7 +16,11 @@ cd "$WORK"
 # Remove everything that needs a server (login, posting, database).
 rm -rf "app/[locale]/login" "app/[locale]/welcome" "app/[locale]/tasks/new" "app/[locale]/auth-actions.ts" \
        components/LoginForm.tsx components/NameForm.tsx components/PostTaskWizard.tsx \
+       "app/[locale]/tasks/[slug]/actions.ts" components/TranslateButton.tsx components/TranslateControl.tsx lib/translate \
        lib/auth.ts lib/otp-sender.ts lib/db.ts lib/migrations.ts lib/seed-db.ts lib/post-task.ts lib/phone.ts
+
+# The demo has no server, so no Translate button. Drop the lines that mention it.
+sed -i '/TranslateControl/d' "app/[locale]/tasks/[slug]/page.tsx"
 
 cp "$ROOT/demo/Header.tsx" components/Header.tsx
 cp "$ROOT/demo/repository.ts" lib/repository.ts

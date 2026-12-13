@@ -146,6 +146,67 @@ async function photosFor(taskIds: string[] | null): Promise<Map<string, string[]
   return map;
 }
 
+// ---------- on demand translation ----------
+
+export interface TranslatableTask {
+  id: string;
+  lang: Locale;
+  title: string;
+  description: string;
+  translations: Task["translations"];
+}
+
+export async function getTranslatableTask(id: string): Promise<TranslatableTask | null> {
+  const db = await getDb();
+  const rows = await db.query<{ id: string; lang: string; title: string; description: string }>(
+    "SELECT id, lang, title, description FROM tasks WHERE id = $1",
+    [id],
+  );
+  const r = rows[0];
+  if (!r) return null;
+  return {
+    id: r.id,
+    lang: r.lang as Locale,
+    title: r.title,
+    description: r.description,
+    translations: (await translationsFor([r.id])).get(r.id),
+  };
+}
+
+/** Keeps the first translation if two people ask at once. */
+export async function saveTranslation(taskId: string, lang: Locale, title: string, description: string): Promise<void> {
+  const db = await getDb();
+  await db.query(
+    "INSERT INTO task_translations (task_id, lang, title, description) VALUES ($1,$2,$3,$4) ON CONFLICT (task_id, lang) DO NOTHING",
+    [taskId, lang, title, description],
+  );
+}
+
+/**
+ * Reserves characters against this month's allowance. Returns false, and reserves nothing,
+ * when that would go over the limit. One statement, so two requests can't both slip past.
+ */
+export async function reserveTranslationChars(chars: number, limit: number): Promise<boolean> {
+  if (chars > limit) return false;
+  const db = await getDb();
+  const month = new Date().toISOString().slice(0, 7);
+  const rows = await db.query(
+    `INSERT INTO translation_usage (month, chars) VALUES ($1, $2)
+     ON CONFLICT (month) DO UPDATE SET chars = translation_usage.chars + $2
+       WHERE translation_usage.chars + $2 <= $3
+     RETURNING chars`,
+    [month, chars, limit],
+  );
+  return rows.length > 0;
+}
+
+/** Gives characters back when the translation service failed. */
+export async function releaseTranslationChars(chars: number): Promise<void> {
+  const db = await getDb();
+  const month = new Date().toISOString().slice(0, 7);
+  await db.query("UPDATE translation_usage SET chars = GREATEST(chars - $2, 0) WHERE month = $1", [month, chars]);
+}
+
 export async function listTasks(): Promise<TaskListItem[]> {
   const db = await getDb();
   const rows = await db.query<TaskRow & { offer_count: number }>(
