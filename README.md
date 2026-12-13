@@ -6,19 +6,19 @@ The name is 搞掂 (Gauu Dim) in Chinese and Get it Done in English. Both live i
 
 ## Status
 
-Slice 1 is built. It covers browsing tasks and viewing a task, in Traditional Chinese (zh-HK) and English, using invented sample data.
+Slices 1 and 2 are built. You can browse tasks, view a task, log in with a Hong Kong mobile number and a one time code, and post a task. Everything is in Traditional Chinese (zh-HK) and English. Tasks are stored in Postgres.
 
 | Area | State |
 | --- | --- |
 | Browse page with list, map, filters and sort | Done |
 | Task detail with offers, questions and access details | Done |
 | zh-HK and English routing and strings | Done |
-| Accounts and phone login | Not started |
-| Post a task wizard | Not started |
-| Making offers, accepting, chat | Not started |
+| Postgres storage, migrations and sample data | Done |
+| Phone login with a one time code, sessions, display name | Done, but no real SMS or WhatsApp provider yet |
+| Post a task wizard (title and date, location, details, budget) | Done |
+| Making offers, accepting, chat | Not started, the button is disabled |
 | Payments and payouts | Not started |
 | Reviews, notifications, admin tools | Not started |
-| Real database | Not started, sample data sits behind `lib/repository.ts` |
 
 ## Run it
 
@@ -31,7 +31,23 @@ npm run dev
 
 Open http://localhost:3000. The root redirects to `/zh-HK/tasks`. Use `/en/tasks` for English.
 
+With no setup, the app runs an in-process Postgres (PGlite) and keeps its files in `.data/pglite`, which is git ignored. The first start creates the tables and loads the invented sample data. Delete `.data` to start again.
+
+In development the login code is printed to the terminal running `npm run dev`. To also show it on the login page, copy `.env.example` to `.env.local` and set `AUTH_DEV_SHOW_CODE=true`.
+
 Other commands are `npm run typecheck`, `npm run build` and `npm start`.
+
+## Configuration
+
+All settings are environment variables. Put local values in `.env.local`, which is git ignored. Never commit real values, because this repository is public.
+
+| Variable | Purpose |
+| --- | --- |
+| `DATABASE_URL` | A Postgres connection string. When it's unset, the app uses the in-process database described above. |
+| `AUTH_SECRET` | A long random string used to hash one time codes. Required in production, the app refuses to start login without it. |
+| `AUTH_DEV_SHOW_CODE` | Set to `true` to show the one time code on the login page. Development and demos only. It must never be on for real users. |
+| `SEED_SAMPLE_DATA` | Set to `false` to skip loading the invented sample tasks into an empty database. |
+| `PGLITE_DIR` | Where the in-process database keeps its files. Defaults to `.data/pglite`. |
 
 ## Layout
 
@@ -39,14 +55,27 @@ Other commands are `npm run typecheck`, `npm run build` and `npm start`.
 app/[locale]/layout.tsx        Root layout, header, sample data banner
 app/[locale]/tasks/page.tsx    Browse page (server) feeding BrowseClient
 app/[locale]/tasks/[slug]/     Task detail page
+app/[locale]/tasks/new/        Post a task page and its server action
+app/[locale]/login/            Phone number and code login
+app/[locale]/welcome/          First login, choose a display name
+app/[locale]/auth-actions.ts   Login, name and logout server actions
 components/BrowseClient.tsx    Filters, list and map state
 components/TaskMap.tsx         MapLibre map and price pins (browser only)
 components/TaskCard.tsx        One task in the list
 components/TaskTabs.tsx        Offers and questions tabs
+components/PostTaskWizard.tsx  Four step posting form
+components/LoginForm.tsx       Phone and code form
 lib/types.ts                   Domain types
 lib/reference.ts               Categories and the 18 districts
 lib/seed.ts                    Invented sample data, generated relative to now
-lib/repository.ts              The only place pages read data from
+lib/seed-db.ts                 Loads the sample data into an empty database
+lib/db.ts                      Database adapter (Postgres or PGlite) and migration runner
+lib/migrations.ts              Schema, one entry per migration. Never edit one that has shipped.
+lib/repository.ts              The only place pages read and write task data
+lib/auth.ts                    One time codes, sessions, current user
+lib/otp-sender.ts              Delivers codes. Console only for now.
+lib/phone.ts                   Hong Kong number validation and formatting
+lib/post-task.ts               Posting rules shared by the form and the server action
 lib/i18n.ts                    English and zh-HK strings
 lib/format.ts                  HKD, dates, relative times
 ```
@@ -56,16 +85,26 @@ lib/format.ts                  HKD, dates, relative times
 - **Map tiles.** The map uses the free OpenFreeMap style so it works with no key. Before launch, move to a paid tile provider and check street and building coverage in Hong Kong. The style URL is one constant in `components/TaskMap.tsx`.
 - **Locations are approximate on purpose.** Pins show a general area. Exact addresses are meant to be released only after a task is assigned.
 - **Task language.** Each task keeps the language its poster wrote it in (`lang`), and the interface language is separate.
-- **Data access.** Pages only call functions in `lib/repository.ts`. Replacing the seed data with Postgres and PostGIS means rewriting that file, not the pages.
+- **Data access.** Pages and actions only call functions in `lib/repository.ts` and `lib/auth.ts`. SQL stays in those files. PostGIS is not used yet, locations are plain latitude and longitude columns.
+- **Login.** There are no passwords. A 6 digit code is valid for 10 minutes, allows 5 tries and can be re-sent after 30 seconds. Only a hash of the code is stored. Session tokens are random, only their hash is stored, and the cookie is `httpOnly` and `sameSite=lax` (and `secure` in production).
+- **Privacy.** Phone numbers are stored so codes can be sent, and are never shown to other users. The display name is the only public identity, and the welcome page asks for a first name plus a surname initial. No HKID numbers are collected anywhere.
+- **Pin locations.** A new task's pin is its district centre plus a small repeatable offset, so the map never shows the exact door. The optional landmark text is public, and the form tells people not to enter an address.
+- **Posting limits.** Each account can post 10 tasks per 24 hours. This is a basic guard, not abuse protection.
 - **No GST or VAT.** Hong Kong has none, so prices are shown as plain HKD amounts.
+
+## Before this goes in front of real people
+
+- Add a real one time code provider in `lib/otp-sender.ts`, such as a WhatsApp Business template with an SMS fallback. Until then, login only works for people who can see the server console or when `AUTH_DEV_SHOW_CODE` is on.
+- Add rate limits by IP address and by phone number per hour. The current limits are per number only, and codes sent to someone else's phone cost money once SMS is real.
+- Move off the sample data banner, and set `SEED_SAMPLE_DATA=false` on a real deployment.
+- Check trademark and domain availability for the name.
+- Get legal advice on holding customer funds, contractor status and the Personal Data (Privacy) Ordinance before payments or ID checks go in.
 
 ## Next slices, in order
 
-1. Accounts, phone login with a one time code, one profile for both roles.
-2. Postgres and PostGIS behind the repository, with migrations and a seed script.
-3. Post a task wizard (title and date, location, details, budget).
-4. Offers and public questions, written to the database.
-5. Accepting an offer, private chat, and payment through a provider that supports marketplace payouts. Get legal advice on holding funds first.
-6. Completion, payout and two sided reviews.
-7. Notifications by WhatsApp, SMS and email.
-8. Admin tools for reports, refunds and disputes.
+1. Offers and public questions, written to the database.
+2. Accepting an offer, private chat, and payment through a provider that supports marketplace payouts. Get legal advice on holding funds first.
+3. Completion, payout and two sided reviews.
+4. Notifications by WhatsApp, SMS and email.
+5. Admin tools for reports, refunds and disputes.
+6. PostGIS and a search index once there is enough data to need them.

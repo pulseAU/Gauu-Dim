@@ -25,7 +25,7 @@ export function formatRelative(iso: string, locale: Locale, now: number = Date.n
   const diffSeconds = Math.round((new Date(iso).getTime() - now) / 1000);
   const rtf = new Intl.RelativeTimeFormat(intlLocale(locale), { numeric: "auto" });
   const abs = Math.abs(diffSeconds);
-  if (abs < 60) return rtf.format(Math.round(diffSeconds / 60) || 0, "minute");
+  if (abs < 60) return locale === "zh-HK" ? "剛剛" : "just now";
   if (abs < 3600) return rtf.format(Math.round(diffSeconds / 60), "minute");
   if (abs < 86_400) return rtf.format(Math.round(diffSeconds / 3600), "hour");
   return rtf.format(Math.round(diffSeconds / 86_400), "day");

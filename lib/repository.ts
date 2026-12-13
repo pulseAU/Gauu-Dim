@@ -1,9 +1,10 @@
-import { buildSeed } from "./seed";
-import type { Offer, Profile, Question, TaskListItem } from "./types";
+import "server-only";
+import { getDb, iso } from "./db";
+import type { AccessInfo, Locale, Offer, Profile, Question, Task, TaskListItem, TimeOfDay, TimingType, TaskStatus } from "./types";
 
 /**
- * Data access boundary. Everything the pages need comes through these
- * functions, so swapping the seed data for Postgres later only touches this file.
+ * Data access boundary. Pages and server actions go through these functions
+ * and never write SQL themselves.
  */
 
 export interface OfferView extends Offer {
@@ -21,40 +22,211 @@ export interface TaskDetail {
   questions: QuestionView[];
 }
 
+// ---------- row mapping ----------
+
+interface UserRow {
+  id: string;
+  display_name: string;
+  rating: number;
+  review_count: number;
+  completion_rate: number;
+  id_verified: boolean;
+  rebooked: number;
+}
+
+function toProfile(r: UserRow): Profile {
+  return {
+    id: r.id,
+    name: r.display_name,
+    rating: Number(r.rating),
+    reviewCount: Number(r.review_count),
+    completionRate: Number(r.completion_rate),
+    idVerified: r.id_verified,
+    rebooked: Number(r.rebooked) > 0 ? Number(r.rebooked) : undefined,
+  };
+}
+
+interface TaskRow {
+  id: string;
+  slug: string;
+  title: string;
+  description: string;
+  lang: string;
+  category_id: string;
+  district_id: string;
+  area: string;
+  lat: number;
+  lng: number;
+  remote: boolean;
+  timing_type: string;
+  timing_date: string | null;
+  time_of_day: string;
+  budget: number;
+  status: string;
+  posted_at: unknown;
+  poster_id: string;
+  access_floor: number | null;
+  access_lift: boolean | null;
+  access_loading_bay: boolean | null;
+}
+
+const TASK_COLUMNS = `t.id, t.slug, t.title, t.description, t.lang, t.category_id, t.district_id, t.area,
+  t.lat, t.lng, t.remote, t.timing_type, t.timing_date::text AS timing_date, t.time_of_day, t.budget,
+  t.status, t.posted_at, t.poster_id, t.access_floor, t.access_lift, t.access_loading_bay`;
+
+function toTask(r: TaskRow): Task {
+  const access: AccessInfo = {};
+  if (r.access_floor !== null) access.floor = Number(r.access_floor);
+  if (r.access_lift !== null) access.lift = r.access_lift;
+  if (r.access_loading_bay !== null) access.loadingBay = r.access_loading_bay;
+  return {
+    id: r.id,
+    slug: r.slug,
+    title: r.title,
+    description: r.description,
+    lang: r.lang as Locale,
+    categoryId: r.category_id,
+    districtId: r.district_id,
+    area: r.area,
+    lat: Number(r.lat),
+    lng: Number(r.lng),
+    remote: r.remote,
+    timing: r.timing_date
+      ? { type: r.timing_type as TimingType, date: r.timing_date.slice(0, 10) }
+      : { type: r.timing_type as TimingType },
+    timeOfDay: r.time_of_day as TimeOfDay,
+    budget: Number(r.budget),
+    status: r.status as TaskStatus,
+    postedAt: iso(r.posted_at),
+    posterId: r.poster_id,
+    access: Object.keys(access).length ? access : undefined,
+  };
+}
+
+const USER_COLUMNS = "id, display_name, rating, review_count, completion_rate, id_verified, rebooked";
+
+async function profilesById(ids: string[]): Promise<Map<string, Profile>> {
+  const unique = [...new Set(ids.filter(Boolean))];
+  if (!unique.length) return new Map();
+  const db = await getDb();
+  const marks = unique.map((_, i) => `$${i + 1}`).join(", ");
+  const rows = await db.query<UserRow>(`SELECT ${USER_COLUMNS} FROM users WHERE id IN (${marks})`, unique);
+  return new Map(rows.map((r) => [r.id, toProfile(r)]));
+}
+
+// ---------- tasks ----------
+
 export async function listTasks(): Promise<TaskListItem[]> {
-  const { tasks, offers, profiles } = buildSeed();
-  const byId = new Map(profiles.map((p) => [p.id, p]));
-  return tasks
-    .map((t) => ({
-      ...t,
-      offerCount: offers.filter((o) => o.taskId === t.id).length,
-      poster: byId.get(t.posterId) as Profile,
-    }))
-    .sort((a, b) => (a.postedAt < b.postedAt ? 1 : -1));
+  const db = await getDb();
+  const rows = await db.query<TaskRow & { offer_count: number }>(
+    `SELECT ${TASK_COLUMNS},
+            (SELECT count(*)::int FROM offers o WHERE o.task_id = t.id) AS offer_count
+       FROM tasks t
+      ORDER BY t.posted_at DESC`,
+  );
+  const people = await profilesById(rows.map((r) => r.poster_id));
+  return rows.map((r) => ({
+    ...toTask(r),
+    offerCount: Number(r.offer_count),
+    poster: people.get(r.poster_id) as Profile,
+  }));
 }
 
 export async function getTaskDetail(slug: string): Promise<TaskDetail | null> {
-  const seed = buildSeed();
-  const byId = new Map(seed.profiles.map((p) => [p.id, p]));
-  const task = seed.tasks.find((t) => t.slug === slug);
-  if (!task) return null;
+  const db = await getDb();
+  const rows = await db.query<TaskRow>(`SELECT ${TASK_COLUMNS} FROM tasks t WHERE t.slug = $1`, [slug]);
+  if (!rows.length) return null;
+  const task = toTask(rows[0]);
 
-  const offers = seed.offers
-    .filter((o) => o.taskId === task.id)
-    .map((o) => ({ ...o, tasker: byId.get(o.taskerId) as Profile }))
-    .sort((a, b) => (a.postedAt < b.postedAt ? 1 : -1));
+  const offerRows = await db.query<{
+    id: string; task_id: string; tasker_id: string; message: string;
+    availability: string | null; price: number | null; posted_at: unknown;
+  }>(`SELECT id, task_id, tasker_id, message, availability, price, posted_at
+        FROM offers WHERE task_id = $1 ORDER BY posted_at DESC`, [task.id]);
 
-  const questions = seed.questions
-    .filter((q) => q.taskId === task.id)
-    .map((q) => ({
-      ...q,
-      author: byId.get(q.authorId) as Profile,
-      replyAuthor: q.reply ? byId.get(q.reply.authorId) : undefined,
-    }));
+  const questionRows = await db.query<{
+    id: string; task_id: string; author_id: string; text: string;
+    reply_author_id: string | null; reply_text: string | null; posted_at: unknown;
+  }>(`SELECT id, task_id, author_id, text, reply_author_id, reply_text, posted_at
+        FROM questions WHERE task_id = $1 ORDER BY posted_at ASC`, [task.id]);
+
+  const people = await profilesById([
+    task.posterId,
+    ...offerRows.map((o) => o.tasker_id),
+    ...questionRows.flatMap((q) => [q.author_id, q.reply_author_id ?? ""]),
+  ]);
+
+  const offers: OfferView[] = offerRows.map((o) => ({
+    id: o.id,
+    taskId: o.task_id,
+    taskerId: o.tasker_id,
+    message: o.message,
+    availability: o.availability ?? undefined,
+    price: o.price === null ? undefined : Number(o.price),
+    postedAt: iso(o.posted_at),
+    tasker: people.get(o.tasker_id) as Profile,
+  }));
+
+  const questions: QuestionView[] = questionRows.map((q) => ({
+    id: q.id,
+    taskId: q.task_id,
+    authorId: q.author_id,
+    text: q.text,
+    reply: q.reply_author_id && q.reply_text ? { authorId: q.reply_author_id, text: q.reply_text } : undefined,
+    postedAt: iso(q.posted_at),
+    author: people.get(q.author_id) as Profile,
+    replyAuthor: q.reply_author_id ? people.get(q.reply_author_id) : undefined,
+  }));
 
   return {
-    task: { ...task, offerCount: offers.length, poster: byId.get(task.posterId) as Profile },
+    task: { ...task, offerCount: offers.length, poster: people.get(task.posterId) as Profile },
     offers,
     questions,
   };
+}
+
+// ---------- posting ----------
+
+export interface NewTask {
+  id: string;
+  slug: string;
+  title: string;
+  description: string;
+  lang: Locale;
+  categoryId: string;
+  districtId: string;
+  area: string;
+  lat: number;
+  lng: number;
+  remote: boolean;
+  timingType: TimingType;
+  timingDate: string | null;
+  timeOfDay: TimeOfDay;
+  budget: number;
+  posterId: string;
+  access: AccessInfo;
+}
+
+export async function countTasksPostedSince(userId: string, hours: number): Promise<number> {
+  const db = await getDb();
+  const rows = await db.query<{ n: number }>(
+    "SELECT count(*)::int AS n FROM tasks WHERE poster_id = $1 AND posted_at > now() - ($2 || ' hours')::interval",
+    [userId, String(hours)],
+  );
+  return Number(rows[0]?.n ?? 0);
+}
+
+export async function createTask(t: NewTask): Promise<void> {
+  const db = await getDb();
+  await db.query(
+    `INSERT INTO tasks (id, slug, title, description, lang, category_id, district_id, area, lat, lng, remote,
+                        timing_type, timing_date, time_of_day, budget, status, poster_id,
+                        access_floor, access_lift, access_loading_bay, is_sample)
+     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,'open',$16,$17,$18,$19,false)`,
+    [
+      t.id, t.slug, t.title, t.description, t.lang, t.categoryId, t.districtId, t.area, t.lat, t.lng, t.remote,
+      t.timingType, t.timingDate, t.timeOfDay, t.budget, t.posterId,
+      t.access.floor ?? null, t.access.lift ?? null, t.access.loadingBay ?? null,
+    ],
+  );
 }

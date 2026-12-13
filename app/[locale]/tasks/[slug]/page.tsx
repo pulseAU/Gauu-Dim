@@ -64,7 +64,7 @@ export default async function TaskPage({ params }: { params: Params }) {
           <div>
             <dt>{dict.task.location}</dt>
             <dd>
-              {task.remote ? dict.task.remote : `${district}, ${task.area}`}
+              {task.remote ? dict.task.remote : (task.area ? `${district}, ${task.area}` : district)}
               {task.remote ? null : <small>{dict.task.addressNote}</small>}
             </dd>
           </div>
