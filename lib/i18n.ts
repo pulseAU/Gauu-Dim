@@ -337,8 +337,8 @@ type Dict = typeof en;
 
 const zhHK: Dict = {
   brandMark: "搞掂",
-  brand: "Gauu Dim",
-  brandFull: "搞掂 Gauu Dim",
+  brand: "Get it Done",
+  brandFull: "搞掂 Get it Done",
   sampleBanner: "只供開發示範，網站上嘅任務同人物全部都係虛構。",
   nav: { home: "首頁", browse: "瀏覽任務", post: "發佈任務", myTasks: "我嘅任務", messages: "訊息", account: "帳戶", login: "登入", logout: "登出", language: "English" },
   browse: {
