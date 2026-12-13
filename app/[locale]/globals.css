@@ -572,6 +572,7 @@ a {
   }
   .detail__map {
     position: relative;
+    top: auto;
     order: -1;
     height: 260px;
   }
@@ -808,5 +809,45 @@ a {
   .field-row,
   .field-row--3 {
     grid-template-columns: 1fr;
+  }
+}
+
+/* ---------- small screens: keep the header on one line ---------- */
+.site-nav__link,
+.lang-switch,
+.site-nav__user {
+  white-space: nowrap;
+}
+@media (max-width: 640px) {
+  .site-header__inner {
+    padding: 0 10px;
+    gap: 8px;
+  }
+  .brand__name {
+    display: none;
+  }
+  .site-nav {
+    gap: 0;
+  }
+  .site-nav__link {
+    padding: 8px 8px;
+    font-size: 14px;
+  }
+  .lang-switch {
+    margin-left: 4px;
+    padding: 6px 10px;
+    font-size: 14px;
+  }
+  .site-nav__user {
+    display: none;
+  }
+}
+@media (max-width: 640px) {
+  :root {
+    --banner-h: 42px;
+  }
+  .sample-banner {
+    font-size: 12px;
+    line-height: 1.3;
   }
 }
