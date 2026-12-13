@@ -1,7 +1,7 @@
 import { getCurrentUser } from "@/lib/auth";
 import type { Dict } from "@/lib/i18n";
 
-/** "Good afternoon, Lewis" in Hong Kong time. */
+/** "Good afternoon, Sam" in Hong Kong time. */
 export default async function HomeGreeting({ dict }: { dict: Dict }) {
   const user = await getCurrentUser();
   const hour = new Date(Date.now() + 8 * 3600_000).getUTCHours();
