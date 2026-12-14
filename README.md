@@ -34,7 +34,9 @@ There are 69 invented tasks across 15 categories and all 18 districts, posted by
 
 ## Photos
 
-Most sample tasks come with one to four photos, and a few have none, as real tasks would. The pictures are original illustrations drawn by `scripts/generate-sample-photos.mjs` (run `node scripts/generate-sample-photos.mjs` to redraw them into `public/sample-photos/`, 4 variants for each of the 15 categories). They are stand ins, not photos of real jobs, and none are taken from Airtasker or anyone else. Which task gets which pictures is decided in `lib/seed.ts` and is the same every run. The list card shows the first photo with a "+N" count, and the task page has a gallery with a full size viewer (arrow keys and Escape work). Photos sit in the `task_photos` table.
+Most sample tasks have one to four AI-generated photos of typical spaces and items, such as a flat-pack shelf, a worn door handle or a parcel ready for pickup. The demo banner identifies the tasks and profiles as fictional. Photos are reused across sample tasks in the same category.
+
+The sample assets in `public/sample-photos/` contain compressed JPEG photos embedded in SVG files, preserving the image URLs used by existing seed databases and the GitHub Pages export. Which photos each task gets is set in `lib/seed.ts`. Task cards show the first photo and a "+N" count when there are more. The task page has a gallery and a full-size viewer with arrow-key and Escape support. URLs are stored in the `task_photos` table.
 
 Real uploads are not built. They need object storage, size and type limits, stripping of location data from the files, and some form of image moderation before anyone else can see them.
 
