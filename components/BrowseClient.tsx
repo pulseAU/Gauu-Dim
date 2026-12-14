@@ -109,7 +109,6 @@ export default function BrowseClient({ tasks, locale }: { tasks: TaskListItem[];
   return (
     <main className="browse">
       <div className="qbar" role="search">
-        <h1 className="sr-only">{dict.browse.title}</h1>
         <label className="qbar__search">
           <Icon name="search" size={20} />
           <input
@@ -163,9 +162,10 @@ export default function BrowseClient({ tasks, locale }: { tasks: TaskListItem[];
       </div>
 
       <div className={`browse__body browse__body--${mobileView}`}>
-        <section className="browse__list" aria-label={dict.browse.title}>
-          <div className="browse__count" aria-live="polite">
-            <strong>{dict.browse.results(visible.length)}</strong>
+        <section className="browse__list" aria-labelledby="browse-title">
+          <h1 className="browse__title" id="browse-title">{dict.browse.title}</h1>
+          <div className="browse__count">
+            <span aria-live="polite">{dict.browse.results(visible.length)}</span>
             {hasFilters ? (
               <button type="button" className="link-button" onClick={clearFilters}>
                 {dict.browse.clear}

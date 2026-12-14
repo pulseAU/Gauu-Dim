@@ -32,9 +32,12 @@ export default function TabBar({ locale }: { locale: Locale }) {
     },
   ];
 
+  const isDemo = process.env.NEXT_PUBLIC_READ_ONLY_DEMO === "true";
+  const visibleItems = isDemo ? items.slice(0, 2) : items;
+
   return (
-    <nav className="tabbar" aria-label={dict.shell.tabsLabel}>
-      {items.map((i) => (
+    <nav className={isDemo ? "tabbar tabbar--demo" : "tabbar"} aria-label={dict.shell.tabsLabel}>
+      {visibleItems.map((i) => (
         <Link
           key={i.key}
           href={i.href}

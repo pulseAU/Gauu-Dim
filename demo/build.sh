@@ -18,7 +18,7 @@ rm -rf "app/[locale]/login" "app/[locale]/welcome" "app/[locale]/tasks/new" "app
        components/LoginForm.tsx components/NameForm.tsx components/PostTaskWizard.tsx \
        "app/[locale]/tasks/[slug]/actions.ts" components/TranslateButton.tsx components/TranslateControl.tsx lib/translate \
        lib/auth.ts lib/otp-sender.ts lib/db.ts lib/migrations.ts lib/seed-db.ts lib/post-task.ts lib/phone.ts \
-       components/MyTasksList.tsx components/HomeGreeting.tsx \
+       components/MyTasksList.tsx \
        "app/[locale]/tasks/[slug]/live-actions.ts" "app/[locale]/my-offers" \
        components/ConfirmButton.tsx components/TextForm.tsx components/OfferForm.tsx components/ChatBox.tsx
 
@@ -26,7 +26,6 @@ rm -rf "app/[locale]/login" "app/[locale]/welcome" "app/[locale]/tasks/new" "app
 sed -i '/TranslateControl/d' "app/[locale]/tasks/[slug]/page.tsx"
 
 cp "$ROOT/demo/Header.tsx" components/Header.tsx
-cp "$ROOT/demo/HomeGreeting.tsx" components/HomeGreeting.tsx
 mkdir -p "app/[locale]/tasks/new"
 cp "$ROOT/demo/pages/new-task.tsx" "app/[locale]/tasks/new/page.tsx"
 cp "$ROOT/demo/pages/my-tasks.tsx" "app/[locale]/my-tasks/page.tsx"
