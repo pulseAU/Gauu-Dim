@@ -12,6 +12,7 @@ const en = {
   brand: "Get it Done",
   brandFull: "Get it Done",
   sampleBanner: "Sample data only. Tasks and people on this site are invented for development.",
+  pilotBanner: "Test version. Please use your own mobile number and keep this link to yourself.",
   nav: { home: "Home", browse: "Browse tasks", post: "Post a task", myTasks: "My tasks", messages: "Messages", account: "Account", login: "Log in", logout: "Log out", language: "中文" },
   browse: {
     title: "Browse tasks",
@@ -351,10 +352,11 @@ const en = {
     verify: "Log in",
     verifying: "Checking",
     changeNumber: "Use a different number",
-    devCodeNote: (code: string) => `Development mode. Your code is ${code}.`,
+    devCodeNote: (code: string) => `Test version. Your code is ${code}.`,
     errors: {
       invalidPhone: "Please enter an 8 digit Hong Kong mobile number.",
       tooSoon: "Please wait about 30 seconds before asking for another code.",
+      tooMany: "Too many tries for now. Please wait an hour and try again.",
       codeInvalid: "That code isn't right. Please check it and try again.",
       codeExpired: "That code has expired. Please ask for a new one.",
       tooManyAttempts: "Too many wrong tries. Please ask for a new code.",
@@ -431,6 +433,7 @@ const zhHK: Dict = {
   brand: "Get it Done",
   brandFull: "搞掂 Get it Done",
   sampleBanner: "只供開發示範，網站上嘅任務同人物全部都係虛構。",
+  pilotBanner: "測試版本。請用你自己嘅手機號碼，同埋唔好將呢條連結轉發俾其他人。",
   nav: { home: "首頁", browse: "瀏覽任務", post: "發佈任務", myTasks: "我嘅任務", messages: "訊息", account: "帳戶", login: "登入", logout: "登出", language: "English" },
   browse: {
     title: "瀏覽任務",
@@ -772,10 +775,11 @@ const zhHK: Dict = {
     verify: "登入",
     verifying: "核對緊",
     changeNumber: "改用其他號碼",
-    devCodeNote: (code: string) => `開發模式，你嘅驗證碼係 ${code}。`,
+    devCodeNote: (code: string) => `測試版本，你嘅驗證碼係 ${code}。`,
     errors: {
       invalidPhone: "請輸入 8 位數字嘅香港手機號碼。",
       tooSoon: "請等大約 30 秒，再申請新嘅驗證碼。",
+      tooMany: "試咗太多次，請等一個鐘後再試。",
       codeInvalid: "驗證碼唔正確，請檢查後再試。",
       codeExpired: "驗證碼已經過期，請申請新嘅驗證碼。",
       tooManyAttempts: "輸入錯誤次數太多，請申請新嘅驗證碼。",

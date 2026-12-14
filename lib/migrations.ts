@@ -143,4 +143,16 @@ CREATE TABLE messages (
 CREATE INDEX messages_task_idx ON messages (task_id, created_at);
 `,
   },
+  {
+    id: "006_auth_events",
+    sql: `
+CREATE TABLE auth_events (
+  id          bigserial PRIMARY KEY,
+  kind        text NOT NULL,
+  key         text NOT NULL,
+  created_at  timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX auth_events_lookup_idx ON auth_events (kind, key, created_at);
+`,
+  },
 ];

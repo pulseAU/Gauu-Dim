@@ -28,14 +28,19 @@ export default async function LocaleLayout({
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   const dict = getDict(locale);
+  // Sample data wins, then the pilot notice (the code is shown on screen), otherwise no strip.
+  const banner =
+    process.env.SEED_SAMPLE_DATA !== "false" ? dict.sampleBanner : process.env.AUTH_DEV_SHOW_CODE === "true" ? dict.pilotBanner : null;
 
   return (
-    <html lang={locale}>
+    <html lang={locale} data-banner={banner ? "on" : "off"}>
       <body>
         <Header locale={locale} dict={dict} />
-        <div className="sample-banner" role="note">
-          {dict.sampleBanner}
-        </div>
+        {banner && (
+          <div className="sample-banner" role="note">
+            {banner}
+          </div>
+        )}
         {children}
         <TabBar locale={locale} />
       </body>

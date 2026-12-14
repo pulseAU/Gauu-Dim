@@ -79,11 +79,32 @@ All settings are environment variables. Put local values in `.env.local`, which 
 | --- | --- |
 | `DATABASE_URL` | A Postgres connection string. When it's unset, the app uses the in-process database described above. |
 | `AUTH_SECRET` | A long random string used to hash one time codes. Required in production, the app refuses to start login without it. |
-| `AUTH_DEV_SHOW_CODE` | Set to `true` to show the one time code on the login page. Development and demos only. It must never be on for real users. |
+| `AUTH_DEV_SHOW_CODE` | Set to `true` to show the one time code on the login page. Fine for development and a private pilot with friends. It must never be on once strangers can reach the site. It also switches on the "test version" banner. |
 | `DEEPL_AUTH_KEY` | Your DeepL API key. Turns on the Translate button. Keys ending in `:fx` use the free plan host. Never commit it. |
 | `TRANSLATE_MONTHLY_CHAR_LIMIT` | Characters translated per month before the button pauses. Defaults to 400000. |
-| `SEED_SAMPLE_DATA` | Set to `false` to skip loading the invented sample tasks into an empty database. |
+| `SEED_SAMPLE_DATA` | Set to `false` to skip loading the invented sample tasks into an empty database. It also hides the "sample data" banner. |
+| `DB_POOL_MAX` | Connections kept open per server instance. Defaults to 1 on Vercel and 5 elsewhere. |
 | `PGLITE_DIR` | Where the in-process database keeps its files. Defaults to `.data/pglite`. |
+
+## Free pilot online
+
+A private pilot with friends can run at no cost. It uses Vercel's free Hobby plan (non-commercial use only), a free Neon Postgres database, and the free `*.vercel.app` address. The login code is shown on screen, so nobody needs an SMS provider.
+
+1. **Database.** Create a Neon project in the region closest to Hong Kong, which is Singapore. Copy the pooled connection string. It starts with `postgres://` and the host contains `-pooler`.
+2. **Host.** Import this GitHub repository into Vercel as a new project. Leave the build settings alone.
+3. **Environment variables.** Add these on the project's Settings, Environment Variables page. Don't put them in the repository or send them in chat.
+
+   | Name | Value |
+   | --- | --- |
+   | `DATABASE_URL` | The Neon connection string |
+   | `AUTH_SECRET` | A long random string, e.g. from `openssl rand -base64 32` |
+   | `AUTH_DEV_SHOW_CODE` | `true` |
+   | `SEED_SAMPLE_DATA` | `false` |
+
+4. **First visit.** Deploy, then open the site once yourself. The first request creates the tables, so do it before inviting anyone.
+5. **Invite people.** Send the link privately. Because the code appears on screen, anyone with the link can log in as any number, so keep it to people you trust. Use `docs/pilot-test-script.md` to guide them.
+
+Neon's free database sleeps when idle, so the first load after a quiet spell can take a few seconds. Moving to real traffic means Vercel Pro, a paid SMS or WhatsApp sender, and turning `AUTH_DEV_SHOW_CODE` off.
 
 ## Layout
 
@@ -143,10 +164,10 @@ lib/format.ts                  HKD, dates, relative times
 ## Before this goes in front of real people
 
 - Add a real one time code provider in `lib/otp-sender.ts`, such as a WhatsApp Business template with an SMS fallback. Until then, login only works for people who can see the server console or when `AUTH_DEV_SHOW_CODE` is on.
-- Add rate limits by IP address and by phone number per hour. The current limits are per number only, and codes sent to someone else's phone cost money once SMS is real.
+- Check the login limits against real traffic. A phone can ask for 5 codes an hour, one IP address for 15 codes and 40 wrong guesses an hour, and a code allows 5 tries. They sit in `lib/auth.ts` and stop most abuse of a paid SMS route, but they are not a full defence.
 - Tell people who post that their title and description may be sent to a translation service, on the posting form and in a privacy notice. Also add IP based limits on the Translate button, since the monthly cap stops overspend but not one person using it all up.
 - Add photo upload to the posting flow. It needs object storage, size and type checks, and image moderation first.
-- Move off the sample data banner, and set `SEED_SAMPLE_DATA=false` on a real deployment.
+- Set `SEED_SAMPLE_DATA=false` on a real deployment. That hides the sample banner and leaves the marketplace empty.
 - Check trademark and domain availability for the name.
 - Get legal advice on holding customer funds, contractor status and the Personal Data (Privacy) Ordinance before payments or ID checks go in.
 

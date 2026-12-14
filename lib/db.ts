@@ -21,7 +21,19 @@ async function connect(): Promise<Db> {
   const url = process.env.DATABASE_URL;
   if (url) {
     const { default: postgres } = await import("postgres");
-    const sql = postgres(url, { max: 5, onnotice: () => {} });
+    // prepare:false keeps this working through pooled connection strings (for example Neon's
+    // "-pooler" host), which run PgBouncer in transaction mode and don't support named
+    // prepared statements. On serverless hosts every instance gets one connection, because
+    // many instances can run at once and each would otherwise open its own pool.
+    const max = Number(process.env.DB_POOL_MAX) || (process.env.VERCEL ? 1 : 5);
+    const sql = postgres(url, {
+      max,
+      prepare: false,
+      idle_timeout: 20,
+      // A sleeping serverless database can take a few seconds to wake on the first request.
+      connect_timeout: 20,
+      onnotice: () => {},
+    });
     return {
       async query<T>(text: string, params: unknown[] = []) {
         const rows = await sql.unsafe(text, params as never[]);

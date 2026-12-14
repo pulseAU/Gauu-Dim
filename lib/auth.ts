@@ -1,6 +1,6 @@
 import "server-only";
 import { createHash, createHmac, randomBytes, randomInt, timingSafeEqual } from "node:crypto";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { getDb } from "./db";
 import { devCodeVisible, sendOtp } from "./otp-sender";
 import { normaliseHkPhone } from "./phone";
@@ -11,10 +11,15 @@ const SESSION_DAYS = 30;
 const OTP_MINUTES = 10;
 const OTP_MAX_ATTEMPTS = 5;
 const OTP_RESEND_SECONDS = 30;
+// Per hour. A phone can ask for 5 codes, one address for 15 codes and 40 wrong guesses.
+const LIMIT_CODES_PER_PHONE = 5;
+const LIMIT_CODES_PER_IP = 15;
+const LIMIT_WRONG_PER_IP = 40;
 
 export type AuthError =
   | "invalidPhone"
   | "tooSoon"
+  | "tooMany"
   | "codeInvalid"
   | "codeExpired"
   | "tooManyAttempts"
@@ -54,6 +59,32 @@ function newId(prefix: string): string {
   return `${prefix}_${randomBytes(8).toString("hex")}`;
 }
 
+// ---------- limits ----------
+
+/** The caller's address as set by the host's proxy. Null when there is none, e.g. on a laptop. */
+async function clientIp(): Promise<string | null> {
+  const h = await headers();
+  const forwarded = h.get("x-forwarded-for")?.split(",")[0]?.trim();
+  return h.get("x-real-ip")?.trim() || forwarded || null;
+}
+
+/** Number of recorded events of this kind for this key in the last hour. */
+async function recentEvents(kind: string, key: string): Promise<number> {
+  const db = await getDb();
+  const rows = await db.query<{ n: number }>(
+    "SELECT count(*)::int AS n FROM auth_events WHERE kind = $1 AND key = $2 AND created_at > now() - interval '1 hour'",
+    [kind, key],
+  );
+  return Number(rows[0]?.n ?? 0);
+}
+
+async function recordEvent(kind: string, key: string): Promise<void> {
+  const db = await getDb();
+  await db.query("INSERT INTO auth_events (kind, key) VALUES ($1, $2)", [kind, key]);
+  // Housekeeping, now and then, so the table stays small.
+  if (Math.random() < 0.05) await db.query("DELETE FROM auth_events WHERE created_at < now() - interval '1 day'");
+}
+
 // ---------- one time codes ----------
 
 export async function requestOtp(
@@ -61,6 +92,10 @@ export async function requestOtp(
 ): Promise<{ ok: true; phone: string; devCode?: string } | { ok: false; error: AuthError }> {
   const phone = normaliseHkPhone(rawPhone);
   if (!phone) return { ok: false, error: "invalidPhone" };
+
+  const ip = await clientIp();
+  if ((await recentEvents("code_phone", phone)) >= LIMIT_CODES_PER_PHONE) return { ok: false, error: "tooMany" };
+  if (ip && (await recentEvents("code_ip", ip)) >= LIMIT_CODES_PER_IP) return { ok: false, error: "tooMany" };
 
   const db = await getDb();
   const existing = await db.query<{ seconds: number }>(
@@ -88,6 +123,9 @@ export async function requestOtp(
     [phone, hashCode(phone, code), String(OTP_MINUTES)],
   );
 
+  await recordEvent("code_phone", phone);
+  if (ip) await recordEvent("code_ip", ip);
+
   return { ok: true, phone, devCode: devCodeVisible() ? code : undefined };
 }
 
@@ -99,6 +137,9 @@ export async function verifyOtp(
   const code = rawCode.replace(/\s/g, "");
   if (!phone) return { ok: false, error: "invalidPhone" };
   if (!/^\d{6}$/.test(code)) return { ok: false, error: "codeInvalid" };
+
+  const ip = await clientIp();
+  if (ip && (await recentEvents("wrong_ip", ip)) >= LIMIT_WRONG_PER_IP) return { ok: false, error: "tooMany" };
 
   const db = await getDb();
   const rows = await db.query<{ code_hash: string; expired: boolean; attempts: number }>(
@@ -112,7 +153,10 @@ export async function verifyOtp(
 
   // Count the attempt before comparing, so parallel guesses can't skip the limit.
   await db.query("UPDATE otp_codes SET attempts = attempts + 1 WHERE phone = $1", [phone]);
-  if (!safeEqual(row.code_hash, hashCode(phone, code))) return { ok: false, error: "codeInvalid" };
+  if (!safeEqual(row.code_hash, hashCode(phone, code))) {
+    if (ip) await recordEvent("wrong_ip", ip);
+    return { ok: false, error: "codeInvalid" };
+  }
 
   await db.query("DELETE FROM otp_codes WHERE phone = $1", [phone]);
 

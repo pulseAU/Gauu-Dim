@@ -117,6 +117,10 @@ a {
   border-color: var(--accent);
 }
 
+html[data-banner="off"] {
+  --banner-h: 0px;
+}
+
 .sample-banner {
   height: var(--banner-h);
   display: flex;
