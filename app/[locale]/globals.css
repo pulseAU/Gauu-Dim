@@ -2212,10 +2212,38 @@ html[lang="zh-HK"] .home__title {
 }
 .home__latest--map {
   grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  align-items: start;
+}
+@media (min-width: 721px) {
+  .home__latest--map .home__tasks {
+    max-height: 600px;
+    padding-right: 6px;
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+  .home__latest--map .home__task-map {
+    position: sticky;
+    top: calc(var(--header-h) + var(--banner-h) + 12px);
+    height: 640px;
+  }
+}
+.home__list {
+  min-width: 0;
+}
+.home__list-count {
+  margin: 0 0 8px;
+  color: var(--ink-soft);
+  font-size: 14px;
+  font-weight: 600;
 }
 .home__tasks {
   display: grid;
+  grid-auto-rows: max-content;
+  align-content: start;
   gap: 10px;
+}
+.home__more {
+  justify-self: center;
 }
 .home__tasks .tile {
   display: grid;
@@ -2346,6 +2374,9 @@ html[lang="zh-HK"] .home__title {
   }
   .home__latest--map {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .home__latest--map .home__task-map {
+    order: -1;
   }
   .home__task-map-canvas {
     min-height: 280px;

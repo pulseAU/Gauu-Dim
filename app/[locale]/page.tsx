@@ -34,7 +34,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   const fresh = (await listTasks())
     .filter((task) => task.status === "open")
     .sort((a, b) => b.postedAt.localeCompare(a.postedAt))
-    .slice(0, 3);
+    .slice(0, 200);
 
   return (
     <main className="home">
