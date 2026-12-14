@@ -1,6 +1,6 @@
 export type Locale = "zh-HK" | "en";
 
-export type TaskStatus = "open" | "assigned" | "completed";
+export type TaskStatus = "open" | "assigned" | "completed" | "cancelled";
 
 export type TimingType = "on" | "before" | "flexible";
 
@@ -61,6 +61,8 @@ export interface Task {
   /** Budget in whole HKD */
   budget: number;
   status: TaskStatus;
+  /** The offer the poster accepted, once the task is assigned. */
+  assignedOfferId?: string;
   /** ISO timestamp */
   postedAt: string;
   posterId: string;

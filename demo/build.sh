@@ -18,7 +18,9 @@ rm -rf "app/[locale]/login" "app/[locale]/welcome" "app/[locale]/tasks/new" "app
        components/LoginForm.tsx components/NameForm.tsx components/PostTaskWizard.tsx \
        "app/[locale]/tasks/[slug]/actions.ts" components/TranslateButton.tsx components/TranslateControl.tsx lib/translate \
        lib/auth.ts lib/otp-sender.ts lib/db.ts lib/migrations.ts lib/seed-db.ts lib/post-task.ts lib/phone.ts \
-       components/MyTasksList.tsx components/HomeGreeting.tsx
+       components/MyTasksList.tsx components/HomeGreeting.tsx \
+       "app/[locale]/tasks/[slug]/live-actions.ts" "app/[locale]/my-offers" \
+       components/ConfirmButton.tsx components/TextForm.tsx components/OfferForm.tsx components/ChatBox.tsx
 
 # The demo has no server, so no Translate button. Drop the lines that mention it.
 sed -i '/TranslateControl/d' "app/[locale]/tasks/[slug]/page.tsx"
@@ -29,6 +31,9 @@ mkdir -p "app/[locale]/tasks/new"
 cp "$ROOT/demo/pages/new-task.tsx" "app/[locale]/tasks/new/page.tsx"
 cp "$ROOT/demo/pages/my-tasks.tsx" "app/[locale]/my-tasks/page.tsx"
 cp "$ROOT/demo/pages/account.tsx" "app/[locale]/account/page.tsx"
+cp "$ROOT/demo/pages/messages.tsx" "app/[locale]/messages/page.tsx"
+cp "$ROOT/demo/TaskPanel.tsx" components/TaskPanel.tsx
+cp "$ROOT/demo/TaskThreads.tsx" components/TaskThreads.tsx
 cp "$ROOT/demo/repository.ts" lib/repository.ts
 cp "$ROOT/demo/next.config.mjs" next.config.mjs
 mkdir -p public && cp "$ROOT/demo/index.html" public/index.html

@@ -4,7 +4,8 @@ import type { Metadata } from "next";
 import Avatar from "@/components/Avatar";
 import TaskMapLoader from "@/components/TaskMapLoader";
 import PhotoGallery from "@/components/PhotoGallery";
-import TaskTabs from "@/components/TaskTabs";
+import TaskPanel from "@/components/TaskPanel";
+import TaskThreads from "@/components/TaskThreads";
 import TranslateControl from "@/components/TranslateControl";
 import { TaskDescription, TaskTitle, TranslationNotice, TranslationProvider } from "@/components/Translation";
 import { statusText, timeOfDayText, timingText } from "@/components/TaskMeta";
@@ -93,12 +94,7 @@ export default async function TaskPage({ params }: { params: Params }) {
           </div>
         </dl>
 
-        <div className="offer-cta">
-          <button type="button" className="button" disabled>
-            {dict.task.makeOffer}
-          </button>
-          <p>{dict.task.makeOfferNote}</p>
-        </div>
+        <TaskPanel task={task} offers={offers} locale={locale} />
 
         <section className="detail__section">
           <h2>{dict.task.details}</h2>
@@ -125,7 +121,7 @@ export default async function TaskPage({ params }: { params: Params }) {
           </section>
         ) : null}
 
-        <TaskTabs offers={offers} questions={questions} locale={locale} taskLang={task.lang} />
+        <TaskThreads task={task} offers={offers} questions={questions} locale={locale} />
       </div>
       </TranslationProvider>
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import Avatar from "./Avatar";
 import { formatHKD, formatRelative } from "@/lib/format";
 import { getDict } from "@/lib/i18n";
@@ -31,11 +31,20 @@ export default function TaskTabs({
   questions,
   locale,
   taskLang,
+  offerSlots,
+  questionSlots,
+  askSlot,
 }: {
   offers: OfferView[];
   questions: QuestionView[];
   locale: Locale;
   taskLang: Locale;
+  /** Extra content under each offer, keyed by offer id (accept button, accepted badge). */
+  offerSlots?: Record<string, ReactNode>;
+  /** Extra content under each question, keyed by question id (the poster's reply box). */
+  questionSlots?: Record<string, ReactNode>;
+  /** Shown above the questions, for the "ask a question" box. */
+  askSlot?: ReactNode;
 }) {
   const dict = getDict(locale);
   const [tab, setTab] = useState<"offers" | "questions">("offers");
@@ -77,11 +86,13 @@ export default function TaskTabs({
                 {o.availability ? <span>{`${dict.task.availability}, ${o.availability}`}</span> : null}
                 <span>{formatRelative(o.postedAt, locale)}</span>
               </div>
+              {offerSlots?.[o.id] ? <div className="thread-item__actions">{offerSlots[o.id]}</div> : null}
             </article>
           ))}
         </div>
       ) : (
         <div role="tabpanel">
+          {askSlot ? <div className="thread-ask">{askSlot}</div> : null}
           {questions.length === 0 ? <p className="empty">{dict.task.noQuestions}</p> : null}
           {questions.map((q) => (
             <article key={q.id} className="thread-item">
@@ -96,6 +107,7 @@ export default function TaskTabs({
                   <p className="thread-item__text">{q.reply.text}</p>
                 </div>
               ) : null}
+              {questionSlots?.[q.id] ? <div className="thread-item__actions">{questionSlots[q.id]}</div> : null}
             </article>
           ))}
         </div>

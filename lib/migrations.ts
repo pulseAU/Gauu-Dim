@@ -125,4 +125,22 @@ CREATE TABLE translation_usage (
 );
 `,
   },
+  {
+    id: "005_offers_flow",
+    sql: `
+ALTER TABLE tasks ADD COLUMN assigned_offer_id text;
+ALTER TABLE tasks ADD COLUMN assigned_at timestamptz;
+ALTER TABLE tasks ADD COLUMN completed_at timestamptz;
+CREATE UNIQUE INDEX offers_task_tasker_uniq ON offers (task_id, tasker_id);
+CREATE INDEX offers_tasker_idx ON offers (tasker_id);
+CREATE TABLE messages (
+  id          text PRIMARY KEY,
+  task_id     text NOT NULL REFERENCES tasks(id) ON DELETE CASCADE,
+  sender_id   text NOT NULL REFERENCES users(id),
+  body        text NOT NULL,
+  created_at  timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX messages_task_idx ON messages (task_id, created_at);
+`,
+  },
 ];

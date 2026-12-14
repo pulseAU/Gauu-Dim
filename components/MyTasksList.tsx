@@ -7,7 +7,7 @@ import { getDict } from "@/lib/i18n";
 import type { Locale, TaskListItem, TaskStatus } from "@/lib/types";
 
 type Show = "all" | TaskStatus;
-const ORDER: TaskStatus[] = ["open", "assigned", "completed"];
+const ORDER: TaskStatus[] = ["open", "assigned", "completed", "cancelled"];
 
 /** The tasks you posted, grouped by status, with a filter like the phone app's "All tasks" menu. */
 export default function MyTasksList({ tasks, locale }: { tasks: TaskListItem[]; locale: Locale }) {
@@ -29,6 +29,7 @@ export default function MyTasksList({ tasks, locale }: { tasks: TaskListItem[]; 
             <option value="open">{t.filter.open}</option>
             <option value="assigned">{t.filter.assigned}</option>
             <option value="completed">{t.filter.completed}</option>
+            <option value="cancelled">{t.filter.cancelled}</option>
           </select>
         </label>
       </div>

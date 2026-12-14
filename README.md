@@ -21,10 +21,10 @@ Slices 1 and 2 are built. You can browse tasks, view a task, log in with a Hong 
 | Home screen (search, scrolling category icons, post card, fresh task photo cards, how it works, quick posts) | Done |
 | Post a task as one scrolling form with five sections, a live preview and a sticky Post bar | Done. Photo upload is left out for now |
 | Browse (photo tiles, category chips, filters sheet with district distance, price and availability) | Done. Filters are a bottom sheet on phones and a side panel on desktop |
-| My tasks (the tasks you posted, grouped by status) | Done. Offers you have made are not listed yet |
-| Chats | Empty state only, chat is not built |
+| My tasks (the tasks you posted, grouped by status) and My offers (tasks you offered on, with their state) | Done |
+| Chats (one private chat per assigned task, between the poster and the person they chose) | Done. It refreshes every few seconds. There are no push notifications yet |
 | Me (name, language, log out, shortcuts) | Done. Notifications, payments and task alerts show "Coming soon" |
-| Making offers, accepting, chat | Not started, the button is disabled |
+| Making offers, public questions and replies, accepting an offer, withdrawing, cancelling and completing a task | Done and saved to the database. The static demo keeps these switched off |
 | Payments and payouts | Not started |
 | Reviews, notifications, admin tools | Not started |
 
@@ -146,16 +146,24 @@ lib/format.ts                  HKD, dates, relative times
 - Add rate limits by IP address and by phone number per hour. The current limits are per number only, and codes sent to someone else's phone cost money once SMS is real.
 - Tell people who post that their title and description may be sent to a translation service, on the posting form and in a privacy notice. Also add IP based limits on the Translate button, since the monthly cap stops overspend but not one person using it all up.
 - Add photo upload to the posting flow. It needs object storage, size and type checks, and image moderation first.
-- Add a Cancel task action and a Cancelled status. My tasks only shows Open, Assigned and Completed for now.
 - Move off the sample data banner, and set `SEED_SAMPLE_DATA=false` on a real deployment.
 - Check trademark and domain availability for the name.
 - Get legal advice on holding customer funds, contractor status and the Personal Data (Privacy) Ordinance before payments or ID checks go in.
 
+## Offers, assignment and chat
+
+- One offer per person per task, enforced by a unique index. A person can withdraw an offer until it is accepted.
+- Accepting an offer is one SQL statement that checks the poster, the open status and that the offer belongs to the task, so two clicks can't assign a task twice. The other offers stay on the page and show as not chosen.
+- Questions are public. Only the poster can reply, once per question. Questions close when a task is assigned.
+- The chat opens when a task is assigned and is readable and writable only by the poster and the chosen person. It stays open after completion. There is no phone number or contact sharing, on purpose.
+- Limits per person per 24 hours are 20 offers, 20 questions and 300 chat messages. They are a basic guard and not abuse protection.
+- Poster only actions are Accept, Cancel and Mark as complete. Completion is the poster's word for now. It does not release any money.
+
 ## Next slices, in order
 
-1. Offers and public questions, written to the database.
-2. Accepting an offer, private chat, and payment through a provider that supports marketplace payouts. Get legal advice on holding funds first.
-3. Completion, payout and two sided reviews.
-4. Notifications by WhatsApp, SMS and email.
-5. Admin tools for reports, refunds and disputes.
+1. Payment through a provider that supports marketplace payouts. Get legal advice on holding funds first. Payout would hang off the completed status.
+2. Two sided reviews after completion, which also feed the rating on profiles.
+3. Notifications by WhatsApp, SMS and email, so people hear about offers and messages without opening the site.
+4. Photo upload, then profile photos and ID checks.
+5. Admin tools for reports, refunds, disputes and blocking people.
 6. PostGIS and a search index once there is enough data to need them.

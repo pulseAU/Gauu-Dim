@@ -6,7 +6,7 @@ import Icon from "@/components/Icon";
 import NameForm from "@/components/NameForm";
 import { getCurrentUser } from "@/lib/auth";
 import { getDict, isLocale, otherLocale } from "@/lib/i18n";
-import { listTasks } from "@/lib/repository";
+import { listMyOffers, listTasks } from "@/lib/repository";
 
 export const dynamic = "force-dynamic";
 
@@ -45,6 +45,7 @@ export default async function AccountPage({ params }: { params: Promise<{ locale
   }
 
   const mineCount = (await listTasks()).filter((x) => x.posterId === user.id).length;
+  const offerCount = (await listMyOffers(user.id)).length;
 
   const soon = (icon: string, label: string) => (
     <div className="shortcut shortcut--soon" aria-disabled="true">
@@ -67,7 +68,11 @@ export default async function AccountPage({ params }: { params: Promise<{ locale
           <strong>{t.shortcuts.myTasks}</strong>
           <span>{mineCount}</span>
         </Link>
-        {soon("tag", t.shortcuts.offers)}
+        <Link href={`/${locale}/my-offers`} className="shortcut">
+          <Icon name="tag" size={24} />
+          <strong>{t.shortcuts.offers}</strong>
+          <span>{offerCount}</span>
+        </Link>
         {soon("note", t.shortcuts.saved)}
         {soon("bell", t.shortcuts.alerts)}
       </div>

@@ -3062,3 +3062,228 @@ a.shortcut span {
     aspect-ratio: 16 / 10;
   }
 }
+
+/* ---------- offers, questions, chat ---------- */
+.status--cancelled {
+  background: #f3e3e0;
+  color: #8a3326;
+}
+.badge--ok {
+  margin-left: 0;
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.button--danger {
+  background: var(--surface);
+  color: #a4372a;
+  border: 1px solid #d9a69f;
+}
+.button--danger:hover {
+  background: #fbeeec;
+}
+.panel {
+  margin: 16px 0 8px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.panel p {
+  margin: 0;
+}
+.panel__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+.confirm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.confirm__q {
+  font-size: 14px;
+  font-weight: 600;
+}
+.offerbox {
+  margin: 16px 0 8px;
+}
+.offerbox > summary {
+  display: inline-flex;
+  align-items: center;
+  list-style: none;
+  cursor: pointer;
+}
+.offerbox > summary::-webkit-details-marker {
+  display: none;
+}
+.offerform {
+  margin-top: 12px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.offerform h2 {
+  margin: 0 0 12px;
+  font-size: 18px;
+}
+.offerform .button {
+  margin-top: 8px;
+}
+.thread-item__actions {
+  margin-top: 10px;
+}
+.thread-ask {
+  margin: 12px 0 4px;
+}
+.askbox h3 {
+  margin: 0 0 8px;
+  font-size: 16px;
+}
+.textform {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+}
+.textform textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  font: inherit;
+  resize: vertical;
+}
+.textform textarea:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.textform--compact {
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  justify-items: stretch;
+}
+.textform--compact .textform__error {
+  grid-column: 1 / -1;
+}
+.textform__error {
+  margin: 0;
+}
+.chat {
+  margin: 20px 0 8px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  scroll-margin-top: 72px;
+}
+.chat h2 {
+  margin: 0;
+  font-size: 18px;
+}
+.chat__note {
+  margin: 4px 0 10px;
+  color: var(--ink-soft);
+  font-size: 13px;
+}
+.chat__list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 340px;
+  min-height: 80px;
+  overflow-y: auto;
+  padding: 4px 2px 10px;
+}
+.bubble {
+  align-self: flex-start;
+  max-width: 82%;
+  padding: 8px 12px;
+  border-radius: 14px 14px 14px 4px;
+  background: #eef1f3;
+}
+.bubble--mine {
+  align-self: flex-end;
+  border-radius: 14px 14px 4px 14px;
+  background: var(--accent-soft);
+}
+.bubble p {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.bubble time {
+  display: block;
+  margin-top: 2px;
+  color: var(--ink-soft);
+  font-size: 11px;
+}
+.chatlist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.chatlist__item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: inherit;
+  text-decoration: none;
+}
+.chatlist__body {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+}
+.chatlist__task,
+.chatlist__last {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--ink-soft);
+  font-size: 14px;
+}
+.chatlist__last {
+  color: var(--ink);
+}
+.chatlist__meta {
+  display: grid;
+  justify-items: end;
+  gap: 2px;
+  color: var(--ink-soft);
+  text-align: right;
+}
+.myoffer {
+  display: grid;
+  gap: 6px;
+}
+.myoffer__state {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+}
+.myoffer__state span {
+  color: var(--ink-soft);
+  font-weight: 500;
+}
+.myoffer__state--accepted,
+.myoffer__state--completed {
+  color: var(--accent);
+}
+.myoffer__state--declined,
+.myoffer__state--cancelled {
+  color: #8a3326;
+}
