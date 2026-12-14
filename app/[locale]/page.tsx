@@ -19,7 +19,8 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   return { title: `${brand} | ${home.market}`, description: home.intro };
 }
 
-const featuredCategories = CATEGORIES.slice(0, 6);
+const featuredCategoryIds = new Set(["moving", "cleaning", "aircon", "handyman", "assembly", "delivery"]);
+const featuredCategories = CATEGORIES.filter((category) => featuredCategoryIds.has(category.id));
 const stepIcons = ["plus", "list", "check"];
 
 export default async function HomePage({ params }: { params: Promise<{ locale: string }> }) {
@@ -72,8 +73,17 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           {featuredCategories.map((category) => (
             <li key={category.id}>
               <Link href={`${browse}?category=${category.id}`} className="home-categories__item">
-                <span className="home-categories__icon"><Icon name={category.id} size={24} /></span>
-                <span>{categoryLabel(category, locale)}</span>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  className="home-categories__photo"
+                  src={assetUrl(`/category-photos/${category.id}.webp`)}
+                  alt=""
+                  width={480}
+                  height={360}
+                  loading="lazy"
+                  decoding="async"
+                />
+                <span className="home-categories__label">{categoryLabel(category, locale)}</span>
               </Link>
             </li>
           ))}
