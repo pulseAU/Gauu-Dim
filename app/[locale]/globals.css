@@ -2206,13 +2206,55 @@ html[lang="zh-HK"] .home__title {
   background: var(--accent-soft);
   color: var(--brand-dark);
 }
-.home__tasks {
+.home__latest {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16px;
 }
+.home__latest--map {
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+}
+.home__tasks {
+  display: grid;
+  gap: 10px;
+}
+.home__tasks .tile {
+  display: grid;
+  grid-template-columns: minmax(96px, 30%) minmax(0, 1fr);
+}
 .home__tasks .tile__media {
-  aspect-ratio: 16 / 8;
+  height: 100%;
+  aspect-ratio: auto;
+}
+.home__tasks .tile__price {
+  left: 6px;
+  max-width: calc(100% - 12px);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.home__task-map {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+}
+.home__task-map-canvas {
+  position: relative;
+  flex: 1;
+  min-height: 300px;
+}
+.home__task-map-canvas .map {
+  position: absolute;
+  inset: 0;
+}
+.home__task-map p {
+  margin: 0;
+  padding: 9px 13px;
+  border-top: 1px solid var(--line);
+  color: var(--ink-soft);
+  font-size: 13px;
 }
 .home__steps {
   padding: clamp(20px, 3vw, 34px);
@@ -2302,19 +2344,11 @@ html[lang="zh-HK"] .home__title {
   .home-categories__label {
     padding: 8px 9px 10px;
   }
-  .home__tasks {
-    grid-template-columns: none;
-    grid-auto-columns: min(78%, 290px);
-    grid-auto-flow: column;
-    gap: 12px;
-    margin: -4px -16px 0;
-    padding: 4px 16px 10px;
-    overflow-x: auto;
-    scroll-snap-type: x proximity;
-    scroll-padding-inline: 16px;
+  .home__latest--map {
+    grid-template-columns: minmax(0, 1fr);
   }
-  .home__tasks .tile {
-    scroll-snap-align: start;
+  .home__task-map-canvas {
+    min-height: 280px;
   }
   .how {
     grid-template-columns: 1fr;

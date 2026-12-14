@@ -10,6 +10,7 @@ export interface MapPoint {
   lat: number;
   lng: number;
   label: string;
+  ariaLabel?: string;
 }
 
 export interface MapBounds {
@@ -30,6 +31,7 @@ interface Props {
   /** Fit the map to all points whenever the set of points changes. */
   fit?: boolean;
   ariaLabel: string;
+  scrollZoom?: boolean;
 }
 
 /**
@@ -48,7 +50,7 @@ function fitToPoints(map: maplibregl.Map, points: MapPoint[], zoom?: number) {
   }
 }
 
-export default function TaskMap({ points, activeId, onSelect, onBoundsChange, zoom, fit = true, ariaLabel }: Props) {
+export default function TaskMap({ points, activeId, onSelect, onBoundsChange, zoom, fit = true, scrollZoom = true, ariaLabel }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
   const pinsRef = useRef<Map<string, { marker: maplibregl.Marker; el: HTMLButtonElement }>>(new Map());
@@ -75,6 +77,7 @@ export default function TaskMap({ points, activeId, onSelect, onBoundsChange, zo
       center: HK_CENTER,
       zoom: zoom ?? 10.3,
       attributionControl: { compact: true },
+      scrollZoom,
     });
     map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "bottom-right");
     mapRef.current = map;
@@ -132,6 +135,7 @@ export default function TaskMap({ points, activeId, onSelect, onBoundsChange, zo
       const existing = pins.get(p.id);
       if (existing) {
         existing.el.textContent = p.label;
+        if (p.ariaLabel) existing.el.setAttribute("aria-label", p.ariaLabel);
         existing.marker.setLngLat([p.lng, p.lat]);
         continue;
       }
@@ -146,6 +150,7 @@ export default function TaskMap({ points, activeId, onSelect, onBoundsChange, zo
       const marker = new maplibregl.Marker({ element: el, anchor: "bottom" })
         .setLngLat([p.lng, p.lat])
         .addTo(map);
+      if (p.ariaLabel) el.setAttribute("aria-label", p.ariaLabel);
       pins.set(p.id, { marker, el });
     }
 

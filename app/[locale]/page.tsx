@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import HomeSearch from "@/components/HomeSearch";
 import Icon from "@/components/Icon";
-import TaskCard from "@/components/TaskCard";
+import LatestTasks from "@/components/LatestTasks";
 import { assetUrl } from "@/lib/assets";
 import { categoryLabel } from "@/lib/format";
 import { getDict, isLocale } from "@/lib/i18n";
@@ -96,9 +96,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
             <h2 id="fresh-h">{h.recentTitle}</h2>
             <Link href={browse} className="home__link">{h.recentAll}<Icon name="arrowRight" size={17} /></Link>
           </div>
-          <div className="home__tasks">
-            {fresh.map((task) => <TaskCard key={task.id} task={task} locale={locale} dict={dict} active={false} />)}
-          </div>
+          <LatestTasks tasks={fresh} locale={locale} />
         </section>
       )}
 
