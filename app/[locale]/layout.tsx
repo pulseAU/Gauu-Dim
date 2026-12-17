@@ -1,3 +1,4 @@
+import "@fontsource-variable/source-serif-4/wght.css";
 import "./globals.css";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";

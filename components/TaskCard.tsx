@@ -1,7 +1,7 @@
 import Link from "next/link";
 import Icon from "./Icon";
 import { statusText, timeOfDayText, timingText } from "./TaskMeta";
-import { CATEGORIES, categoryById, districtById } from "@/lib/reference";
+import { categoryById, districtById } from "@/lib/reference";
 import { assetUrl } from "@/lib/assets";
 import { categoryLabel, districtLabel, formatHKD } from "@/lib/format";
 import { localizedText } from "@/lib/localize";
@@ -16,12 +16,11 @@ interface Props {
   onHover?: (id: string | null) => void;
 }
 
-/** A photo first tile. Tasks without a photo get a soft colour block with the category icon. */
+/** A photo first tile. Tasks without a photo get a plain paper coloured block with the category icon. */
 export default function TaskCard({ task, locale, dict, active, onHover }: Props) {
   const category = categoryLabel(categoryById(task.categoryId), locale);
   const text = localizedText(task, locale);
   const place = task.remote ? dict.task.remote : districtLabel(districtById(task.districtId), locale);
-  const hue = (Math.max(0, CATEGORIES.findIndex((c) => c.id === task.categoryId)) * 47) % 360;
   const photo = task.photos?.[0];
 
   return (
@@ -38,7 +37,7 @@ export default function TaskCard({ task, locale, dict, active, onHover }: Props)
           }
         : {})}
     >
-      <div className="tile__media" style={{ "--h": hue } as React.CSSProperties}>
+      <div className="tile__media">
         {photo ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={assetUrl(photo)} alt="" loading="lazy" />

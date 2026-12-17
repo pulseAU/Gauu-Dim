@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import HomeSearch from "@/components/HomeSearch";
-import Icon from "@/components/Icon";
 import LatestTasks from "@/components/LatestTasks";
 import { assetUrl } from "@/lib/assets";
 import { categoryLabel } from "@/lib/format";
@@ -19,9 +18,6 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   return { title: `${brand} | ${home.market}`, description: home.intro };
 }
 
-const featuredCategoryIds = new Set(["moving", "cleaning", "aircon", "handyman", "assembly", "delivery"]);
-const featuredCategories = CATEGORIES.filter((category) => featuredCategoryIds.has(category.id));
-const stepIcons = ["plus", "list", "check"];
 
 export default async function HomePage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -31,8 +27,10 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   const browse = `/${locale}/tasks`;
   const post = `${browse}/new`;
   const isDemo = process.env.NEXT_PUBLIC_READ_ONLY_DEMO === "true";
-  const fresh = (await listTasks())
-    .filter((task) => task.status === "open")
+  const open = (await listTasks()).filter((task) => task.status === "open");
+  const openByCategory = new Map<string, number>();
+  for (const task of open) openByCategory.set(task.categoryId, (openByCategory.get(task.categoryId) ?? 0) + 1);
+  const fresh = [...open]
     .sort((a, b) => b.postedAt.localeCompare(a.postedAt))
     .slice(0, 200);
 
@@ -40,53 +38,44 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
     <main className="home">
       <section className="home__top" aria-labelledby="home-title">
         <div className="home__intro">
-          <p className="home__market"><Icon name="pin" size={17} />{h.market}</p>
           <h1 className="home__title" id="home-title">
-            {h.headline} <em>{h.headlineAccent}</em>
+            <span>{h.headline}</span>
+            <span>{h.headlineAccent}</span>
           </h1>
           <p className="home__intro-copy">{h.intro}</p>
           <div className="home__actions">
             {isDemo ? (
-              <Link href={browse} className="button">{dict.nav.browse}<Icon name="arrowRight" size={18} /></Link>
+              <Link href={browse} className="button">{dict.nav.browse}</Link>
             ) : (
               <>
-                <Link href={post} className="button">{dict.nav.post}<Icon name="arrowRight" size={18} /></Link>
+                <Link href={post} className="button">{dict.nav.post}</Link>
                 <Link href={browse} className="button button--ghost">{dict.nav.browse}</Link>
               </>
             )}
           </div>
           <HomeSearch locale={locale} />
         </div>
-        <div className="home__photo">
+        <figure className="home__photo">
           {/* A static image keeps the hero available in the GitHub Pages export. */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={assetUrl("/marketplace-home.webp")} alt="" width={1000} height={667} fetchPriority="high" />
-        </div>
+        </figure>
       </section>
 
       <section className="home__block" aria-labelledby="categories-h">
-        <div className="home__row">
-          <h2 id="categories-h">{h.categoriesTitle}</h2>
-          <Link href={browse} className="home__link">{h.allCategories}<Icon name="arrowRight" size={17} /></Link>
-        </div>
-        <ul className="home-categories">
-          {featuredCategories.map((category) => (
-            <li key={category.id}>
-              <Link href={`${browse}?category=${category.id}`} className="home-categories__item">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  className="home-categories__photo"
-                  src={assetUrl(`/category-photos/${category.id}.webp`)}
-                  alt=""
-                  width={480}
-                  height={360}
-                  loading="lazy"
-                  decoding="async"
-                />
-                <span className="home-categories__label">{categoryLabel(category, locale)}</span>
-              </Link>
-            </li>
-          ))}
+        <h2 id="categories-h">{h.categoriesTitle}</h2>
+        <ul className="catindex">
+          {CATEGORIES.map((category) => {
+            const count = openByCategory.get(category.id) ?? 0;
+            return (
+              <li key={category.id}>
+                <Link href={`${browse}?category=${category.id}`} className="catindex__item">
+                  <span>{categoryLabel(category, locale)}</span>
+                  {count > 0 && <span className="catindex__n">{h.categoryCount(count)}</span>}
+                </Link>
+              </li>
+            );
+          })}
         </ul>
       </section>
 
@@ -94,43 +83,35 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         <section className="home__block" aria-labelledby="fresh-h">
           <div className="home__row">
             <h2 id="fresh-h">{h.recentTitle}</h2>
-            <Link href={browse} className="home__link">{h.recentAll}<Icon name="arrowRight" size={17} /></Link>
+            <Link href={browse} className="home__link">{h.recentAll}</Link>
           </div>
           <LatestTasks tasks={fresh} locale={locale} />
         </section>
       )}
 
-      <section className="home__block" aria-labelledby="how-h">
-        <div className="home__steps">
-          <h2 id="how-h">{h.howTitle}</h2>
-          <ol className="how">
-            {h.how.map((step, index) => (
-              <li key={step.h}>
-                <span className="how__icon"><Icon name={stepIcons[index]} size={23} /></span>
-                <div>
-                  <strong>{step.h}</strong>
-                  <p>{step.p}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
-        </div>
+      <section className="home__block how" aria-labelledby="how-h">
+        <h2 id="how-h">{h.howTitle}</h2>
+        <ol className="how__list">
+          {h.how.map((step, index) => (
+            <li key={step.h}>
+              <span className="how__n" aria-hidden="true">{index + 1}</span>
+              <div>
+                <strong>{step.h}</strong>
+                <p>{step.p}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
       </section>
 
       {!isDemo && (
         <section className="home__block" aria-labelledby="quick-h">
           <h2 id="quick-h">{h.quickTitle}</h2>
-          <p className="home__sub">{h.quickSub}</p>
           <ul className="quick">
             {h.ideas.map((idea) => (
               <li key={idea.title}>
-                <Link
-                  href={`${post}?title=${encodeURIComponent(idea.title)}&category=${idea.category}`}
-                  className="quick__item"
-                >
-                  <Icon name={idea.category} size={22} />
-                  <span>{idea.title}</span>
-                  <Icon name="arrowRight" size={18} />
+                <Link href={`${post}?title=${encodeURIComponent(idea.title)}&category=${idea.category}`}>
+                  {idea.title}
                 </Link>
               </li>
             ))}
