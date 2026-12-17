@@ -34,9 +34,9 @@ There are 69 invented tasks across 15 categories and all 18 districts, posted by
 
 ## Photos
 
-Most sample tasks have one to four AI-generated photos of typical spaces and items, such as a flat-pack shelf, a worn door handle or a parcel ready for pickup. The demo banner identifies the tasks and profiles as fictional. Photos are reused across sample tasks in the same category.
+Sample photos are AI-generated reference images. Each listing has a curated gallery in `lib/sample-task-photos.ts` where a relevant image is available. The demo banner identifies the fictional tasks and profiles.
 
-The sample assets in `public/sample-photos/` contain compressed JPEG photos embedded in SVG files, preserving the image URLs used by existing seed databases and the GitHub Pages export. Which photos each task gets is set in `lib/seed.ts`. Task cards show the first photo and a "+N" count when there are more. The task page has a gallery and a full-size viewer with arrow-key and Escape support. URLs are stored in the `task_photos` table.
+Assets in `public/sample-photos/` include WebP files and legacy SVG files containing compressed JPEGs. Task cards show the first photo and a "+N" count when there are more. The task page has a gallery and a full-size viewer with arrow-key and Escape support. URLs are stored in the `task_photos` table. Gallery updates sync to existing sample tasks in place.
 
 Real uploads are not built. They need object storage, size and type limits, stripping of location data from the files, and some form of image moderation before anyone else can see them.
 

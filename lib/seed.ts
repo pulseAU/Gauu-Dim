@@ -1,4 +1,5 @@
 import { districtById } from "./reference";
+import { samplePhotosFor } from "./sample-task-photos";
 import { EXTRA_TRANSLATIONS, NEW_TASK_SEEDS, type TaskSeed } from "./seed-tasks";
 import type { Locale, Offer, Profile, Question, Task } from "./types";
 
@@ -211,28 +212,6 @@ const OFFER_TEXT_ZH = [
 const AVAILABILITY_EN = ["Today", "Tomorrow", "This week", "Weekends only", "Evenings"];
 const AVAILABILITY_ZH = ["今日", "聽日", "今個星期", "只限週末", "晚上"];
 
-/** How likely a task in each category is to come with photos, and the most it has. */
-const PHOTO_ODDS: Record<string, [number, number]> = {
-  moving: [0.9, 4], cleaning: [0.85, 3], aircon: [0.85, 3], handyman: [0.9, 4], assembly: [0.85, 3],
-  delivery: [0.5, 2], tutoring: [0.15, 1], pets: [0.7, 3], photo: [0.5, 2], design: [0.3, 2],
-  tech: [0.5, 2], admin: [0.25, 1], gardening: [0.85, 4], events: [0.5, 3], fitness: [0.2, 1],
-};
-
-/** Invented sample photos from /public/sample-photos, chosen the same way every time. */
-function photosFor(s: TaskSeed): string[] | undefined {
-  const [odds, max] = PHOTO_ODDS[s.categoryId] ?? [0.5, 2];
-  let h = 2166136261;
-  for (let i = 0; i < s.id.length; i++) {
-    h ^= s.id.charCodeAt(i);
-    h = Math.imul(h, 16777619);
-  }
-  h >>>= 0;
-  if (h % 100 >= odds * 100) return undefined;
-  const count = 1 + ((h >>> 8) % max);
-  const first = (h >>> 16) % 4;
-  return Array.from({ length: count }, (_, i) => `/sample-photos/${s.categoryId}-${((first + i) % 4) + 1}.svg`);
-}
-
 const ALL_SEEDS: TaskSeed[] = [...TASK_SEEDS, ...NEW_TASK_SEEDS];
 
 /** Repeatable offset from the district centre, up to about 1 km, so pins don't stack. */
@@ -276,7 +255,7 @@ export function buildSeed(now: number = Date.now()): SeedData {
     return {
       id: s.id,
       slug: s.slug ?? makeSlug(s),
-      photos: photosFor(s),
+      photos: samplePhotosFor(s.id),
       translations: tr ? { [otherLang]: { title: tr[0], description: tr[1] } } : undefined,
       title: s.title,
       description: s.description,

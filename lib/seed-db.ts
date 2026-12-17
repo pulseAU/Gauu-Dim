@@ -12,13 +12,32 @@ export async function seedSampleData(db: Db): Promise<void> {
   const { profiles, tasks, offers, questions } = buildSeed();
 
   // Load on an empty database, and reload the sample rows (never real ones) when the sample set changed.
-  const counts = await db.query<{ total: number; sample: number; photos: number }>(
-    `SELECT count(*)::int AS total, (count(*) FILTER (WHERE is_sample))::int AS sample,
-            (SELECT count(*)::int FROM task_photos) AS photos FROM tasks`,
+  const counts = await db.query<{ total: number; sample: number }>(
+    `SELECT count(*)::int AS total, (count(*) FILTER (WHERE is_sample))::int AS sample FROM tasks`,
   );
-  const { total, sample, photos } = counts[0] ?? { total: 0, sample: 0, photos: 0 };
-  const expectedPhotos = tasks.reduce((n, t) => n + (t.photos?.length ?? 0), 0);
-  if (total > 0 && sample === tasks.length && photos === expectedPhotos) return;
+  const { total, sample } = counts[0] ?? { total: 0, sample: 0 };
+  if (sample === tasks.length) {
+    // Update photos in place for an existing demo so saved offers and task activity survive.
+    const galleries = Object.fromEntries(tasks.map((task) => [task.id, task.photos ?? []]));
+    await db.query(
+      `WITH galleries AS (
+         SELECT t.id, sampled.value AS urls
+         FROM jsonb_each($1::jsonb) AS sampled
+         JOIN tasks t ON t.id = sampled.key AND t.is_sample
+       ), removed AS (
+         DELETE FROM task_photos p USING galleries g
+          WHERE p.task_id = g.id AND p.position >= jsonb_array_length(g.urls)
+       )
+       INSERT INTO task_photos (task_id, position, url)
+       SELECT g.id, (photo.ordinality - 1)::int, photo.url
+       FROM galleries g
+       CROSS JOIN LATERAL jsonb_array_elements_text(g.urls) WITH ORDINALITY AS photo(url, ordinality)
+       ON CONFLICT (task_id, position) DO UPDATE SET url = EXCLUDED.url
+       WHERE task_photos.url IS DISTINCT FROM EXCLUDED.url`,
+      [JSON.stringify(galleries)],
+    );
+    return;
+  }
   if (total > 0 && sample === 0) return;
   if (sample > 0) {
     await db.query("DELETE FROM tasks WHERE is_sample");
