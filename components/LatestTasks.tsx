@@ -4,7 +4,6 @@ import { useCallback, useMemo, useState } from "react";
 import TaskCard from "./TaskCard";
 import TaskMapLoader from "./TaskMapLoader";
 import type { MapBounds } from "./TaskMap";
-import { formatHKD } from "@/lib/format";
 import { getDict } from "@/lib/i18n";
 import { localizedText } from "@/lib/localize";
 import type { Locale, TaskListItem } from "@/lib/types";
@@ -23,16 +22,12 @@ export default function LatestTasks({ tasks, locale }: { tasks: TaskListItem[]; 
   const activeId = selectedId ?? hoveredId;
   const [bounds, setBounds] = useState<MapBounds | null>(null);
   const [limit, setLimit] = useState(PAGE);
-  const points = useMemo(() => tasks.filter((task) => !task.remote).map((task) => {
-    const label = formatHKD(task.budget, locale);
-    return {
-      id: task.id,
-      lat: task.lat,
-      lng: task.lng,
-      label,
-      ariaLabel: `${localizedText(task, locale).title} (${label})`,
-    };
-  }), [tasks, locale]);
+  const points = useMemo(() => tasks.filter((task) => !task.remote).map((task) => ({
+    id: task.id,
+    lat: task.lat,
+    lng: task.lng,
+    ariaLabel: localizedText(task, locale).title,
+  })), [tasks, locale]);
 
   const inView = useMemo(() => {
     if (!bounds) return tasks;
@@ -100,6 +95,7 @@ export default function LatestTasks({ tasks, locale }: { tasks: TaskListItem[]; 
               onSelect={selectTask}
               onBoundsChange={changeBounds}
               ariaLabel={dict.home.recentMap}
+              unavailableLabel={dict.browse.mapUnavailable}
             />
           </div>
           <p>{dict.browse.mapNote}</p>

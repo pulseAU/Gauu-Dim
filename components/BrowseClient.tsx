@@ -8,9 +8,9 @@ import TaskCard from "./TaskCard";
 import TaskMapLoader from "./TaskMapLoader";
 import type { MapBounds } from "./TaskMap";
 import { CATEGORIES, districtById } from "@/lib/reference";
-import { categoryLabel, formatHKD } from "@/lib/format";
+import { categoryLabel } from "@/lib/format";
 import { getDict } from "@/lib/i18n";
-import { searchText } from "@/lib/localize";
+import { localizedText, searchText } from "@/lib/localize";
 import type { Locale, TaskListItem } from "@/lib/types";
 
 type Sort = "newest" | "priceLow" | "priceHigh" | "offers";
@@ -73,7 +73,12 @@ export default function BrowseClient({ tasks, locale }: { tasks: TaskListItem[];
     () =>
       filtered
         .filter((t) => !t.remote)
-        .map((t) => ({ id: t.id, lat: t.lat, lng: t.lng, label: formatHKD(t.budget, locale) })),
+        .map((task) => ({
+          id: task.id,
+          lat: task.lat,
+          lng: task.lng,
+          ariaLabel: localizedText(task, locale).title,
+        })),
     [filtered, locale],
   );
 
@@ -189,6 +194,7 @@ export default function BrowseClient({ tasks, locale }: { tasks: TaskListItem[];
             onSelect={selectFromMap}
             onBoundsChange={setBounds}
             ariaLabel={dict.browse.showMap}
+            unavailableLabel={dict.browse.mapUnavailable}
           />
           <label className="map-toggle">
             <input type="checkbox" checked={mapSearch} onChange={(e) => setMapSearch(e.target.checked)} />

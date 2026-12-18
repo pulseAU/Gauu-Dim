@@ -1,16 +1,16 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
+import { BRAND_MARK } from "@/lib/i18n";
 import { HK_CENTER } from "@/lib/reference";
 
 export interface MapPoint {
   id: string;
   lat: number;
   lng: number;
-  label: string;
-  ariaLabel?: string;
+  ariaLabel: string;
 }
 
 export interface MapBounds {
@@ -32,6 +32,7 @@ interface Props {
   fit?: boolean;
   ariaLabel: string;
   scrollZoom?: boolean;
+  unavailableLabel: string;
 }
 
 /**
@@ -50,7 +51,8 @@ function fitToPoints(map: maplibregl.Map, points: MapPoint[], zoom?: number) {
   }
 }
 
-export default function TaskMap({ points, activeId, onSelect, onBoundsChange, zoom, fit = true, scrollZoom = true, ariaLabel }: Props) {
+export default function TaskMap({ points, activeId, onSelect, onBoundsChange, zoom, fit = true, scrollZoom = true, ariaLabel, unavailableLabel }: Props) {
+  const [unavailable, setUnavailable] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
   const pinsRef = useRef<Map<string, { marker: maplibregl.Marker; el: HTMLButtonElement }>>(new Map());
@@ -71,14 +73,20 @@ export default function TaskMap({ points, activeId, onSelect, onBoundsChange, zo
   // Create the map once.
   useEffect(() => {
     if (!containerRef.current) return;
-    const map = new maplibregl.Map({
-      container: containerRef.current,
-      style: STYLE_URL,
-      center: HK_CENTER,
-      zoom: zoom ?? 10.3,
-      attributionControl: { compact: true },
-      scrollZoom,
-    });
+    let map: maplibregl.Map;
+    try {
+      map = new maplibregl.Map({
+        container: containerRef.current,
+        style: STYLE_URL,
+        center: HK_CENTER,
+        zoom: zoom ?? 10.3,
+        attributionControl: { compact: true },
+        scrollZoom,
+      });
+    } catch {
+      setUnavailable(true);
+      return;
+    }
     map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "bottom-right");
     mapRef.current = map;
 
@@ -134,15 +142,16 @@ export default function TaskMap({ points, activeId, onSelect, onBoundsChange, zo
     for (const p of points) {
       const existing = pins.get(p.id);
       if (existing) {
-        existing.el.textContent = p.label;
-        if (p.ariaLabel) existing.el.setAttribute("aria-label", p.ariaLabel);
+        existing.el.setAttribute("aria-label", p.ariaLabel);
+        existing.el.title = p.ariaLabel;
         existing.marker.setLngLat([p.lng, p.lat]);
         continue;
       }
       const el = document.createElement("button");
       el.type = "button";
       el.className = "pin";
-      el.textContent = p.label;
+      el.textContent = BRAND_MARK;
+      el.title = p.ariaLabel;
       el.addEventListener("click", (e) => {
         e.stopPropagation();
         onSelectRef.current?.(p.id);
@@ -150,7 +159,7 @@ export default function TaskMap({ points, activeId, onSelect, onBoundsChange, zo
       const marker = new maplibregl.Marker({ element: el, anchor: "bottom" })
         .setLngLat([p.lng, p.lat])
         .addTo(map);
-      if (p.ariaLabel) el.setAttribute("aria-label", p.ariaLabel);
+      el.setAttribute("aria-label", p.ariaLabel);
       pins.set(p.id, { marker, el });
     }
 
@@ -175,6 +184,8 @@ export default function TaskMap({ points, activeId, onSelect, onBoundsChange, zo
       el.style.zIndex = active ? "2" : "1";
     });
   }, [activeId, points]);
+
+  if (unavailable) return <div className="map map--unavailable" role="status">{unavailableLabel}</div>;
 
   return <div ref={containerRef} className="map" role="region" aria-label={ariaLabel} />;
 }

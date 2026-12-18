@@ -1,8 +1,8 @@
-# 搞掂 Gauu Dim (Get it Done)
+# Localhand · 搵幫手 (Wun Bong Sau)
 
 A Hong Kong local services marketplace. A customer posts a task, local people send offers, the customer picks one and pays, and both sides review each other. The product model follows the spec in the Claude Doc "Hong Kong task marketplace product and architecture spec". All code, copy and branding here are original.
 
-The name is 搞掂 (Gauu Dim) in Chinese and Get it Done in English. Both live in `lib/i18n.ts` (`brandMark`, `brand` and `brandFull`). Trademark and domain checks are still to be done.
+The English and Cantonese names and the LH map marker live in `lib/i18n.ts`. Trademark and domain checks are still to be done.
 
 ## Status
 

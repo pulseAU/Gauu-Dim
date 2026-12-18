@@ -7,10 +7,17 @@ export function isLocale(value: string): value is Locale {
   return (LOCALES as string[]).includes(value);
 }
 
+export const BRAND_MARK = "LH";
+
+const branding = {
+  brandMark: BRAND_MARK,
+  brand: "Localhand",
+  brandCantonese: "搵幫手",
+  brandFull: "Localhand · Wun Bong Sau",
+};
+
 const en = {
-  brandMark: "搞掂",
-  brand: "Get it Done",
-  brandFull: "Get it Done",
+  ...branding,
   sampleBanner: "Demo data. Tasks and profiles are fictional.",
   pilotBanner: "Test version. Please use your own mobile number and keep this link to yourself.",
   nav: { home: "Home", browse: "Browse tasks", post: "Post a task", myTasks: "My tasks", messages: "Messages", account: "Account", login: "Log in", logout: "Log out", language: "中文" },
@@ -39,7 +46,8 @@ const en = {
     showList: "List",
     allChip: "All",
     noPhoto: "No photo",
-    mapNote: "Pins show the general area. Exact addresses are shared after a task is assigned.",
+    mapUnavailable: "The map is unavailable on this device.",
+    mapNote: "LH pins show the general area. Exact addresses are shared after a task is assigned.",
     mapSearch: "Update the list as I move the map",
     remoteListed: (n: number) => (n === 1 ? "1 remote task is always listed" : `${n} remote tasks are always listed`),
   },
@@ -427,9 +435,7 @@ const en = {
 type Dict = typeof en;
 
 const zhHK: Dict = {
-  brandMark: "搞掂",
-  brand: "Get it Done",
-  brandFull: "搞掂 Get it Done",
+  ...branding,
   sampleBanner: "示範資料。任務同用戶資料均屬虛構。",
   pilotBanner: "測試版本。請用你自己嘅手機號碼，同埋唔好將呢條連結轉發俾其他人。",
   nav: { home: "首頁", browse: "瀏覽任務", post: "發佈任務", myTasks: "我嘅任務", messages: "訊息", account: "帳戶", login: "登入", logout: "登出", language: "English" },
@@ -458,7 +464,8 @@ const zhHK: Dict = {
     allChip: "全部",
     noPhoto: "冇相",
     showList: "列表",
-    mapNote: "地圖標記只顯示大概位置，確定接單後先會提供準確地址。",
+    mapUnavailable: "呢部裝置暫時未能顯示地圖。",
+    mapNote: "LH 標記只顯示大概位置，確定接單後先會提供準確地址。",
     mapSearch: "移動地圖時更新列表",
     remoteListed: (n: number) => `另有 ${n} 個遙距任務會一直顯示`,
   },
