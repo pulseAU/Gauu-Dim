@@ -26,6 +26,7 @@ export default function LatestTasks({ tasks, locale }: { tasks: TaskListItem[]; 
     id: task.id,
     lat: task.lat,
     lng: task.lng,
+    categoryId: task.categoryId,
     ariaLabel: localizedText(task, locale).title,
   })), [tasks, locale]);
 

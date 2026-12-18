@@ -128,7 +128,7 @@ export default async function TaskPage({ params }: { params: Params }) {
       {task.remote ? null : (
         <aside className="detail__map" aria-label={dict.browse.showMap}>
           <TaskMapLoader
-            points={[{ id: task.id, lat: task.lat, lng: task.lng, ariaLabel: localizedText(task, locale).title }]}
+            points={[{ id: task.id, lat: task.lat, lng: task.lng, categoryId: task.categoryId, ariaLabel: localizedText(task, locale).title }]}
             activeId={task.id}
             fit={false}
             zoom={14}

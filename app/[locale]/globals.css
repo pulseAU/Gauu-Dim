@@ -3444,14 +3444,45 @@ h2 {
   border-radius: 999px;
 }
 .pin {
+  width: 36px;
+  height: 36px;
   background: #fff;
   color: var(--ink);
   border: 2px solid var(--ink);
   box-shadow: 2px 2px 0 var(--accent);
 }
+.pin svg {
+  display: block;
+}
 .pin--active {
   background: var(--accent);
   color: #fff;
+  z-index: 2;
+}
+.catindex__label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.catindex__icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  background: var(--accent-soft);
+  color: var(--ink);
+  box-shadow: 2px 2px 0 var(--mint);
+}
+.catindex__item {
+  padding: 9px 0;
+  align-items: center;
+}
+.catindex__item:hover .catindex__icon {
+  background: var(--sun);
 }
 .home__task-map {
   border: 3px solid var(--ink);
@@ -3474,5 +3505,17 @@ h2 {
     background:
       url("data:image/svg+xml,%3Csvg viewBox=%220 0 200 420%22 xmlns=%22http://www.w3.org/2000/svg%22 fill=%22%2319b5a5%22%3E%3Cpath d=%22M96 70 C 92 180 108 300 88 420 L112 420 C 124 300 108 180 106 70Z%22/%3E%3Cpath transform=%22rotate(-160 100 70)%22 d=%22M100 70 Q147.5 33.9 195 79.5 Q152.2 58.6 100 70Z%22/%3E%3Cpath transform=%22rotate(-130 100 70)%22 d=%22M100 70 Q152.5 30.1 205 80.5 Q157.8 57.4 100 70Z%22/%3E%3Cpath transform=%22rotate(-100 100 70)%22 d=%22M100 70 Q147.5 33.9 195 79.5 Q152.2 58.6 100 70Z%22/%3E%3Cpath transform=%22rotate(-70 100 70)%22 d=%22M100 70 Q150.0 32.0 200 80.0 Q155.0 58.0 100 70Z%22/%3E%3Cpath transform=%22rotate(-40 100 70)%22 d=%22M100 70 Q152.5 30.1 205 80.5 Q157.8 57.4 100 70Z%22/%3E%3Cpath transform=%22rotate(-10 100 70)%22 d=%22M100 70 Q147.5 33.9 195 79.5 Q152.2 58.6 100 70Z%22/%3E%3Cpath transform=%22rotate(20 100 70)%22 d=%22M100 70 Q135.0 43.4 170 77.0 Q138.5 61.6 100 70Z%22/%3E%3Cpath transform=%22rotate(-190 100 70)%22 d=%22M100 70 Q135.0 43.4 170 77.0 Q138.5 61.6 100 70Z%22/%3E%3C/svg%3E") right 4px bottom 12px / 44px 116px no-repeat,
       repeating-linear-gradient(90deg, #ff9db8 0 40px, var(--mint) 40px 80px, var(--sun) 80px 120px) left bottom / 100% 12px no-repeat;
+  }
+}
+@media (max-width: 720px) {
+  .catindex__item {
+    align-items: flex-start;
+    gap: 4px;
+  }
+  .catindex__label {
+    gap: 10px;
+  }
+  .catindex__n {
+    padding-left: 44px;
   }
 }

@@ -77,6 +77,7 @@ export default function BrowseClient({ tasks, locale }: { tasks: TaskListItem[];
           id: task.id,
           lat: task.lat,
           lng: task.lng,
+          categoryId: task.categoryId,
           ariaLabel: localizedText(task, locale).title,
         })),
     [filtered, locale],

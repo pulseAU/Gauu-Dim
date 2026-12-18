@@ -3,13 +3,16 @@
 import { useEffect, useRef, useState } from "react";
 import maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
-import { BRAND_MARK } from "@/lib/i18n";
+import { renderToStaticMarkup } from "react-dom/server";
+import Icon from "./Icon";
 import { HK_CENTER } from "@/lib/reference";
 
 export interface MapPoint {
   id: string;
   lat: number;
   lng: number;
+  /** Category id, picks the icon drawn on the pin. */
+  categoryId: string;
   ariaLabel: string;
 }
 
@@ -150,7 +153,7 @@ export default function TaskMap({ points, activeId, onSelect, onBoundsChange, zo
       const el = document.createElement("button");
       el.type = "button";
       el.className = "pin";
-      el.textContent = BRAND_MARK;
+      el.innerHTML = renderToStaticMarkup(<Icon name={p.categoryId} size={20} />);
       el.title = p.ariaLabel;
       el.addEventListener("click", (e) => {
         e.stopPropagation();

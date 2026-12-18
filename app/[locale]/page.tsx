@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import HomeSearch from "@/components/HomeSearch";
+import Icon from "@/components/Icon";
 import LatestTasks from "@/components/LatestTasks";
 import { assetUrl } from "@/lib/assets";
 import { categoryLabel } from "@/lib/format";
@@ -70,7 +71,10 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
             return (
               <li key={category.id}>
                 <Link href={`${browse}?category=${category.id}`} className="catindex__item">
-                  <span>{categoryLabel(category, locale)}</span>
+                  <span className="catindex__label">
+                    <span className="catindex__icon"><Icon name={category.id} size={20} /></span>
+                    {categoryLabel(category, locale)}
+                  </span>
                   {count > 0 && <span className="catindex__n">{h.categoryCount(count)}</span>}
                 </Link>
               </li>
