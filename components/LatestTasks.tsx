@@ -2,10 +2,13 @@
 
 import { useCallback, useMemo, useState } from "react";
 import TaskCard from "./TaskCard";
+import Icon from "./Icon";
 import TaskMapLoader from "./TaskMapLoader";
 import type { MapBounds } from "./TaskMap";
+import { categoryLabel, regionLabel } from "@/lib/format";
 import { getDict } from "@/lib/i18n";
 import { localizedText } from "@/lib/localize";
+import { CATEGORIES, REGIONS, regionOfDistrict } from "@/lib/reference";
 import type { Locale, TaskListItem } from "@/lib/types";
 
 /** Cards shown at first, and added by each press of Show more. */
@@ -15,13 +18,53 @@ const PAGE = 12;
  * Open tasks newest first, with a map beside them. The list follows the visible map area,
  * so zooming or moving the map narrows it. Remote tasks have no pin and are always listed.
  */
-export default function LatestTasks({ tasks, locale }: { tasks: TaskListItem[]; locale: Locale }) {
+export default function LatestTasks({ tasks: allTasks, locale }: { tasks: TaskListItem[]; locale: Locale }) {
   const dict = getDict(locale);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const activeId = selectedId ?? hoveredId;
   const [bounds, setBounds] = useState<MapBounds | null>(null);
   const [limit, setLimit] = useState(PAGE);
+  const [cats, setCats] = useState<string[]>([]);
+  const [regions, setRegions] = useState<string[]>([]);
+
+  // Quick filters. A remote task suits any area, so it passes the area filter.
+  const matchesCat = useCallback((t: TaskListItem, list: string[]) => list.length === 0 || list.includes(t.categoryId), []);
+  const matchesRegion = useCallback(
+    (t: TaskListItem, list: string[]) => list.length === 0 || t.remote || list.includes(regionOfDistrict(t.districtId) ?? ""),
+    [],
+  );
+  const tasks = useMemo(
+    () => allTasks.filter((t) => matchesCat(t, cats) && matchesRegion(t, regions)),
+    [allTasks, cats, regions, matchesCat, matchesRegion],
+  );
+  // Counts on each chip follow the other filter, so a chip never promises tasks that are filtered out.
+  const catCounts = useMemo(() => {
+    const m = new Map<string, number>();
+    for (const t of allTasks) if (matchesRegion(t, regions)) m.set(t.categoryId, (m.get(t.categoryId) ?? 0) + 1);
+    return m;
+  }, [allTasks, regions, matchesRegion]);
+  const regionCounts = useMemo(() => {
+    const m = new Map<string, number>();
+    for (const t of allTasks) {
+      if (!matchesCat(t, cats) || t.remote) continue;
+      const r = regionOfDistrict(t.districtId);
+      if (r) m.set(r, (m.get(r) ?? 0) + 1);
+    }
+    return m;
+  }, [allTasks, cats, matchesCat]);
+
+  function toggle(list: string[], set: (v: string[]) => void, id: string) {
+    set(list.includes(id) ? list.filter((x) => x !== id) : [...list, id]);
+    setLimit(PAGE);
+  }
+  function clearFilters() {
+    setCats([]);
+    setRegions([]);
+    setLimit(PAGE);
+  }
+  const filtering = cats.length + regions.length > 0;
+
   const points = useMemo(() => tasks.filter((task) => !task.remote).map((task) => ({
     id: task.id,
     lat: task.lat,
@@ -61,13 +104,65 @@ export default function LatestTasks({ tasks, locale }: { tasks: TaskListItem[]; 
     });
   }
 
+  const hasMap = allTasks.some((t) => !t.remote);
+  const noMatch = tasks.length === 0 ? dict.home.noResultsFilter : dict.browse.noResultsMap;
+
   return (
-    <div className={points.length > 0 ? "home__latest home__latest--map" : "home__latest"}>
+    <>
+    <div className="qfilter" role="group" aria-label={dict.home.filterGroup}>
+      <div className="qfilter__row">
+        <span className="qfilter__label">{dict.home.filterRegion}</span>
+        <div className="qfilter__chips">
+          <button type="button" className="chip" aria-pressed={regions.length === 0} onClick={() => setRegions([])}>
+            {dict.home.filterAll}
+          </button>
+          {REGIONS.map((r) => (
+            <button
+              key={r.id}
+              type="button"
+              className="chip chip--region"
+              aria-pressed={regions.includes(r.id)}
+              onClick={() => toggle(regions, setRegions, r.id)}
+            >
+              {regionLabel(r, locale)}
+              <span className="chip__n">{regionCounts.get(r.id) ?? 0}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="qfilter__row">
+        <span className="qfilter__label">{dict.home.filterCategory}</span>
+        <div className="qfilter__chips">
+          <button type="button" className="chip" aria-pressed={cats.length === 0} onClick={() => setCats([])}>
+            {dict.home.filterAll}
+          </button>
+          {CATEGORIES.map((c) => (
+            <button
+              key={c.id}
+              type="button"
+              className="chip chip--cat"
+              aria-pressed={cats.includes(c.id)}
+              onClick={() => toggle(cats, setCats, c.id)}
+            >
+              <Icon name={c.id} size={16} />
+              {categoryLabel(c, locale)}
+              <span className="chip__n">{catCounts.get(c.id) ?? 0}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+      {filtering && (
+        <button type="button" className="qfilter__clear" onClick={clearFilters}>
+          {dict.home.filterClear}
+        </button>
+      )}
+    </div>
+    <div className={hasMap ? "home__latest home__latest--map" : "home__latest"}>
       <div className="home__list">
         <p className="home__list-count" aria-live="polite">{dict.home.inArea(inView.length)}</p>
         <div className="home__tasks">
           {shown.length === 0 ? (
-            <p className="empty">{dict.browse.noResultsMap}</p>
+            <p className="empty">{noMatch}</p>
           ) : (
             shown.map((task) => (
               <TaskCard
@@ -87,7 +182,7 @@ export default function LatestTasks({ tasks, locale }: { tasks: TaskListItem[]; 
           )}
         </div>
       </div>
-      {points.length > 0 && (
+      {hasMap && (
         <div className="home__task-map">
           <div className="home__task-map-canvas">
             <TaskMapLoader
@@ -103,5 +198,6 @@ export default function LatestTasks({ tasks, locale }: { tasks: TaskListItem[]; 
         </div>
       )}
     </div>
+    </>
   );
 }

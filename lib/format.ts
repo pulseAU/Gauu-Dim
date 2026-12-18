@@ -36,6 +36,11 @@ export function categoryLabel(c: Category | undefined, locale: Locale): string {
   return locale === "zh-HK" ? c.zh : c.en;
 }
 
+export function regionLabel(r: { en: string; zh: string } | undefined, locale: Locale): string {
+  if (!r) return "";
+  return locale === "zh-HK" ? r.zh : r.en;
+}
+
 export function districtLabel(d: District | undefined, locale: Locale): string {
   if (!d) return "";
   return locale === "zh-HK" ? d.zh : d.en;

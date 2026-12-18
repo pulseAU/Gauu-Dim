@@ -12,6 +12,13 @@ export interface Category {
   zh: string;
 }
 
+export interface Region {
+  id: string;
+  en: string;
+  zh: string;
+  districtIds: string[];
+}
+
 export interface District {
   id: string;
   en: string;

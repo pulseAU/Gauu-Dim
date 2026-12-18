@@ -1,4 +1,4 @@
-import type { Category, District } from "./types";
+import type { Category, District, Region } from "./types";
 
 /**
  * Starter categories. Domestic helper hiring is deliberately excluded because it
@@ -43,6 +43,23 @@ export const DISTRICTS: District[] = [
   { id: "sai-kung", en: "Sai Kung", zh: "西貢", lat: 22.3814, lng: 114.2705 },
   { id: "islands", en: "Islands", zh: "離島", lat: 22.289, lng: 113.943 },
 ];
+
+/** Broad regions for quick filters. Islands has its own chip because it is reached by ferry. */
+export const REGIONS: Region[] = [
+  { id: "hk-island", en: "Hong Kong Island", zh: "港島", districtIds: ["central-western", "wan-chai", "eastern", "southern"] },
+  { id: "kowloon", en: "Kowloon", zh: "九龍", districtIds: ["yau-tsim-mong", "sham-shui-po", "kowloon-city", "wong-tai-sin", "kwun-tong"] },
+  {
+    id: "new-territories",
+    en: "New Territories",
+    zh: "新界",
+    districtIds: ["kwai-tsing", "tsuen-wan", "tuen-mun", "yuen-long", "north", "tai-po", "sha-tin", "sai-kung"],
+  },
+  { id: "islands", en: "Islands", zh: "離島", districtIds: ["islands"] },
+];
+
+export function regionOfDistrict(districtId: string): string | undefined {
+  return REGIONS.find((r) => r.districtIds.includes(districtId))?.id;
+}
 
 export const HK_CENTER: [number, number] = [114.17, 22.32];
 

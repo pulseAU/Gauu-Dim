@@ -3519,3 +3519,112 @@ h2 {
     padding-left: 44px;
   }
 }
+
+/* Quick filters above the latest tasks */
+.qfilter {
+  display: grid;
+  gap: 10px;
+  margin: 4px 0 18px;
+}
+.qfilter__row {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr);
+  align-items: start;
+  gap: 12px;
+}
+.qfilter__label {
+  padding-top: 7px;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+html[lang="zh-HK"] .qfilter__label {
+  letter-spacing: 0.02em;
+  text-transform: none;
+  font-size: 13px;
+}
+.qfilter__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 12px;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.chip:hover {
+  background: var(--accent-soft);
+}
+.chip:focus-visible {
+  outline: 3px solid var(--sun);
+  outline-offset: 2px;
+}
+.chip[aria-pressed="true"] {
+  background: var(--accent);
+  border-color: var(--ink);
+  color: #fff;
+  box-shadow: 2px 2px 0 var(--ink);
+}
+.chip--region[aria-pressed="true"] {
+  background: var(--mint);
+  color: var(--ink);
+}
+.chip svg {
+  flex: none;
+}
+.chip__n {
+  font-size: 11px;
+  font-weight: 700;
+  opacity: 0.7;
+}
+.qfilter__clear {
+  justify-self: start;
+  margin-left: 88px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--post-dark);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+@media (max-width: 720px) {
+  .qfilter__row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+  .qfilter__label {
+    padding-top: 0;
+  }
+  .qfilter__chips {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    margin: 0 -16px;
+    padding: 2px 16px 8px;
+    scroll-padding-inline: 16px;
+    scrollbar-width: none;
+  }
+  .qfilter__chips::-webkit-scrollbar {
+    display: none;
+  }
+  .qfilter__clear {
+    margin-left: 0;
+  }
+}
