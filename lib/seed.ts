@@ -201,6 +201,9 @@ const OFFER_TEXT_EN = [
   "I can start soon and finish quickly. Let me know if the timing is flexible.",
 ];
 
+/** Index of the offer message that agrees to the poster's budget, in both languages. */
+const BUDGET_OFFER_TEXT = 2;
+
 const OFFER_TEXT_ZH = [
   "你好，呢類工作我做過好多次，住得好近，可以先傾傾細節。",
   "有興趣接呢單，工具同物料我會自備，到之前會先通知你。",
@@ -292,7 +295,8 @@ export function buildSeed(now: number = Date.now()): SeedData {
         taskerId: tasker.id,
         message: zh ? OFFER_TEXT_ZH[textIndex] : OFFER_TEXT_EN[textIndex],
         availability: zh ? AVAILABILITY_ZH[(ti + i) % AVAILABILITY_ZH.length] : AVAILABILITY_EN[(ti + i) % AVAILABILITY_EN.length],
-        price: adjust === 0 ? undefined : Math.max(50, s.budget + adjust),
+        // The third message says "at the budget you set", so it never carries a different price.
+        price: textIndex === BUDGET_OFFER_TEXT || adjust === 0 ? undefined : Math.max(50, s.budget + adjust),
         postedAt: ago(Math.max(5, s.postedMinutesAgo - 10 - i * 17)),
       });
     }

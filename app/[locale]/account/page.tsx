@@ -47,14 +47,6 @@ export default async function AccountPage({ params }: { params: Promise<{ locale
   const mineCount = (await listTasks()).filter((x) => x.posterId === user.id).length;
   const offerCount = (await listMyOffers(user.id)).length;
 
-  const soon = (icon: string, label: string) => (
-    <div className="shortcut shortcut--soon" aria-disabled="true">
-      <Icon name={icon} size={24} />
-      <strong>{label}</strong>
-      <span>{t.comingSoon}</span>
-    </div>
-  );
-
   return (
     <main className="page">
       <section className="me">
@@ -73,8 +65,6 @@ export default async function AccountPage({ params }: { params: Promise<{ locale
           <strong>{t.shortcuts.offers}</strong>
           <span>{offerCount}</span>
         </Link>
-        {soon("note", t.shortcuts.saved)}
-        {soon("bell", t.shortcuts.alerts)}
       </div>
 
       <h2 className="settings__heading">{t.settings}</h2>
@@ -93,20 +83,6 @@ export default async function AccountPage({ params }: { params: Promise<{ locale
           </details>
         </li>
         <li>{languageRow}</li>
-        <li>
-          <div className="settings__row settings__row--soon" aria-disabled="true">
-            <Icon name="bell" size={22} />
-            <span className="settings__text">{t.notifications}</span>
-            <span className="settings__value">{t.comingSoon}</span>
-          </div>
-        </li>
-        <li>
-          <div className="settings__row settings__row--soon" aria-disabled="true">
-            <Icon name="card" size={22} />
-            <span className="settings__text">{t.payments}</span>
-            <span className="settings__value">{t.comingSoon}</span>
-          </div>
-        </li>
       </ul>
 
       <form action={logoutAction} className="account__logout">

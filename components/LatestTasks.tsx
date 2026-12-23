@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useMemo, useState } from "react";
+import Link from "next/link";
 import TaskCard from "./TaskCard";
 import Icon from "./Icon";
 import TaskMapLoader from "./TaskMapLoader";
@@ -64,6 +65,12 @@ export default function LatestTasks({ tasks: allTasks, locale }: { tasks: TaskLi
     setLimit(PAGE);
   }
   const filtering = cats.length + regions.length > 0;
+
+  // "See all tasks" keeps whatever is picked here.
+  const picked = new URLSearchParams();
+  if (cats.length) picked.set("category", cats.join(","));
+  if (regions.length) picked.set("region", regions.join(","));
+  const allHref = `/${locale}/tasks${picked.size ? `?${picked}` : ""}`;
 
   const points = useMemo(() => tasks.filter((task) => !task.remote).map((task) => ({
     id: task.id,
@@ -159,7 +166,10 @@ export default function LatestTasks({ tasks: allTasks, locale }: { tasks: TaskLi
     </div>
     <div className={hasMap ? "home__latest home__latest--map" : "home__latest"}>
       <div className="home__list">
-        <p className="home__list-count" aria-live="polite">{dict.home.inArea(inView.length)}</p>
+        <div className="home__row">
+          <p className="home__list-count" aria-live="polite">{dict.home.inArea(inView.length)}</p>
+          <Link href={allHref} className="home__link">{dict.home.recentAll}</Link>
+        </div>
         <div className="home__tasks">
           {shown.length === 0 ? (
             <p className="empty">{noMatch}</p>
@@ -191,6 +201,7 @@ export default function LatestTasks({ tasks: allTasks, locale }: { tasks: TaskLi
               onSelect={selectTask}
               onBoundsChange={changeBounds}
               ariaLabel={dict.home.recentMap}
+              clusterLabel={dict.browse.clusterLabel}
               unavailableLabel={dict.browse.mapUnavailable}
             />
           </div>

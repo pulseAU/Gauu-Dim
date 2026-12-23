@@ -346,6 +346,9 @@ export default function PostTaskWizard({
             <p className="form__note">{t.budgetNote}</p>
           </section>
 
+          <p className="form__scope">
+            {dict.scope.note} <Link href={`/${locale}/help/rules`} target="_blank">{dict.scope.link}</Link>
+          </p>
           <p className="form__dev">{t.devNote}</p>
           {banner && (banner !== c.fixErrors || Object.keys(problems).length > 0) ? (
             <p className="form__error" role="alert">{banner}</p>

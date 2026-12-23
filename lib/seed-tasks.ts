@@ -1,7 +1,7 @@
 /**
  * More invented sample tasks. Every task, person and message is made up.
  * `tr` is the title and description in the other language. It's pre-written sample
- * data that stands in for automatic translation, and only some tasks have it.
+ * data that stands in for automatic translation.
  */
 export interface TaskSeed {
   id: string;
@@ -27,8 +27,32 @@ export interface TaskSeed {
   offers: number;
 }
 
-/** Translations for the first 16 sample tasks. Others have none, on purpose. */
+/** Translations for sample tasks that don't carry their own `tr`. Every sample task reads in both languages. */
 export const EXTRA_TRANSLATIONS: Record<string, [string, string]> = {
+  t04: ["Assemble an IKEA PAX wardrobe (200cm)", "I've bought the full PAX set, including the doors and inside drawers, and need someone to come and assemble it. I'm on the third floor with no lift, and I'll carry it upstairs myself."],
+  t07: ["平日朝早幫手放狗，小型貴婦狗", "一隻 5 公斤嘅友善玩具貴婦狗，平日朝早大約 8 點需要散步 30 分鐘。喺香港仔海濱附近。有需要可以將鎖匙留喺大廈管理處。"],
+  t08: ["西貢影全家福", "一家五口，包括兩個小朋友，想喺海邊影一個鐘戶外全家福。希望一星期內收到大約 30 張修好嘅相。"],
+  t10: ["為小型咖啡店設計標誌同餐牌", "新一年開一間小型咖啡店，需要一個簡單標誌同一張 A4 中英對照餐牌。可以全程網上做。報價時請附上以往作品。"],
+  t12: ["每星期家居清潔，每次兩小時", "600 呎單位定期每週清潔，包括地板、浴室、廚房同抹塵。希望每星期都係同一位。任務已經指派。"],
+  t13: ["Buy pharmacy and supermarket items and deliver them", "A family member has trouble getting around, so I need someone to buy some daily items at a nearby pharmacy and supermarket and bring them to the door. I'll send the list after assigning. Completed."],
+  t19: ["搬洗衣機上三層樓梯", "前揭式洗衣機，約 65 公斤，已經喺地下。大廈冇電梯。需要兩個夠力嘅人，上樓梯要小心。"],
+  t22: ["Cleaning every two weeks, three hours each time", "A three bedroom flat with children and one cat. Mainly floors, kitchen, toilet and changing bed sheets. I'd like a long term arrangement with the same helper."],
+  t25: ["開放式單位退租清潔", "約 250 呎開放式單位，連細廚房同浴室。雪櫃同焗爐內部要清潔。鎖匙喺大廈管理處。"],
+  t27: ["小型舖頭風喉式冷氣機保養", "400 呎舖頭假天花上面有一部風喉式冷氣機，需要清洗隔塵網同做一般檢查。要喺朝早 11 點開舖前完成。"],
+  t28: ["Remove an old split aircon and take it away", "One old split type aircon, with the outdoor unit on the aircon platform. Just remove it and take it away, no new unit to install. Please say whether you handle disposal."],
+  t30: ["Bathroom mirror cabinet is loose and needs refixing", "One side of the bathroom mirror cabinet has come loose and the wall may be a bit damaged. It needs fixing back firmly. If new screws or wall plugs are needed, I can buy them beforehand."],
+  t33: ["更換壞咗嘅門鎖同手柄", "大門手柄斷咗，個鎖亦都好實。更換嘅零件我會買，請你睇過之後話我知要買邊款。"],
+  t35: ["Assemble a desk and two bookshelves", "Two tall bookshelves and one 140cm desk, all flat packed. It needs an electric screwdriver and a rubber mallet, and I don't have many tools."],
+  t38: ["喺金鐘向地產代理攞鎖匙，送去西營盤", "短程跑腿。去地產代理公司攞鎖匙，交畀喺西營盤單位嘅朋友。喺公司要出示身分證明。"],
+  t44: ["雅思口試練習，網上四堂", "目標兩個月內考到 7 分。模擬面試，並就流暢度同詞彙給予意見。每堂 40 分鐘，用視像進行。"],
+  t47: ["Take a Shiba Inu hiking in a country park at the weekend", "A one year old Shiba with lots of energy. Looking for a dog lover to take him hiking for two hours in Sai Kung Country Park on Saturday morning. You pick the route."],
+  t50: ["為餐廳 Instagram 拍一條 60 秒短片", "拍攝廚房、三道招牌菜同用餐區。希望係直度片，剪接埋配樂。餐廳中午開門，所以朝早拍攝。"],
+  t55: ["由舊手提電腦硬碟救回相片", "手提電腦已經開唔到機，硬碟可能冇事。想將屋企人嘅相片抄去外置硬碟。請講下你嘅做法，同埋如果硬碟壞咗會點處理。"],
+  t59: ["將兩小時錄音打成會議紀錄", "兩個廣東話錄音檔，每個大約一個鐘。需要一份清楚嘅英文撮要，列明跟進事項。內容保密，完成後要刪除檔案。"],
+  t61: ["Prune and tidy a rooftop garden", "A rooftop garden of about 200 sq ft with plenty of weeds and dead branches, and two small trees that need pruning. Bring your own shears and rubbish bags, and take the waste with you."],
+  t65: ["社區講座擺櫈同收櫈", "社區會堂 80 張櫈同一個細舞台。活動前兩個鐘佈置，完結後收拾。兩個人，合共大約四個鐘。"],
+  t67: ["Private yoga class for two, at home", "Two beginners who'd like a one hour yoga class at home, focused on stretching and relaxing. We have yoga mats."],
+  t69: ["幫朋友由迷你倉搬箱", "十個箱同兩個袋，由迷你倉搬上泊喺外面嘅 van，大約一個鐘。已經搵朋友幫手完成，多謝。"],
   t01: [
     "由深水埗搬兩房單位去觀塘",
     "大約 40 個紙箱，加上梳化、雙人床、衣櫃同雪櫃。需要一架 van 同兩個人。舊單位有電梯但冇上落貨位，需要喺街邊短暫等候。觀塘新單位有電梯同上落貨位。",

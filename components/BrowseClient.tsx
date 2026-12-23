@@ -7,8 +7,8 @@ import Icon from "./Icon";
 import TaskCard from "./TaskCard";
 import TaskMapLoader from "./TaskMapLoader";
 import type { MapBounds } from "./TaskMap";
-import { CATEGORIES, districtById } from "@/lib/reference";
-import { categoryLabel } from "@/lib/format";
+import { CATEGORIES, REGIONS, districtById, regionOfDistrict } from "@/lib/reference";
+import { categoryLabel, regionLabel } from "@/lib/format";
 import { getDict } from "@/lib/i18n";
 import { localizedText, searchText } from "@/lib/localize";
 import type { Locale, TaskListItem } from "@/lib/types";
@@ -32,6 +32,10 @@ export default function BrowseClient({ tasks, locale }: { tasks: TaskListItem[];
     ...DEFAULT_FILTERS,
     categories: (params.get("category") ?? "").split(",").filter((id) => CATEGORIES.some((c) => c.id === id)),
   }));
+  // Areas picked on the home page. Shown as chips here, pressed to remove.
+  const [regions, setRegions] = useState<string[]>(() =>
+    (params.get("region") ?? "").split(",").filter((id) => REGIONS.some((r) => r.id === id)),
+  );
   const [sort, setSort] = useState<Sort>("newest");
   const [sheetOpen, setSheetOpen] = useState(false);
   const [activeId, setActiveId] = useState<string | null>(null);
@@ -40,7 +44,10 @@ export default function BrowseClient({ tasks, locale }: { tasks: TaskListItem[];
   const [bounds, setBounds] = useState<MapBounds | null>(null);
 
   const patch = useCallback((p: Partial<Filters>) => setFilters((f) => ({ ...f, ...p })), []);
-  const reset = useCallback(() => setFilters(DEFAULT_FILTERS), []);
+  const reset = useCallback(() => {
+    setFilters(DEFAULT_FILTERS);
+    setRegions([]);
+  }, []);
   const closeSheet = useCallback(() => setSheetOpen(false), []);
 
   const filtered = useMemo(() => {
@@ -52,6 +59,7 @@ export default function BrowseClient({ tasks, locale }: { tasks: TaskListItem[];
       if (filters.openOnly && t.status !== "open") return false;
       if (filters.noOffersOnly && t.offerCount > 0) return false;
       if (filters.categories.length && !filters.categories.includes(t.categoryId)) return false;
+      if (regions.length && !t.remote && !regions.includes(regionOfDistrict(t.districtId) ?? "")) return false;
       if (filters.mode === "inperson" && t.remote) return false;
       if (filters.mode === "remote" && !t.remote) return false;
       if (centre && filters.mode !== "remote" && !t.remote && km(t.lat, t.lng, centre.lat, centre.lng) > filters.distance) return false;
@@ -66,7 +74,7 @@ export default function BrowseClient({ tasks, locale }: { tasks: TaskListItem[];
     else if (sort === "offers") sorted.sort((a, b) => b.offerCount - a.offerCount);
     else sorted.sort((a, b) => (a.postedAt < b.postedAt ? 1 : -1));
     return sorted;
-  }, [tasks, query, filters, sort]);
+  }, [tasks, query, filters, regions, sort]);
 
   // Every task that matches the filters gets a pin. The list may show fewer of them.
   const points = useMemo(
@@ -96,11 +104,12 @@ export default function BrowseClient({ tasks, locale }: { tasks: TaskListItem[];
 
   const remoteCount = filtered.filter((t) => t.remote).length;
   const filterCount = activeFilterCount(filters);
-  const hasFilters = query !== "" || filterCount > 0;
+  const hasFilters = query !== "" || filterCount > 0 || regions.length > 0;
 
   function clearFilters() {
     setQuery("");
     setFilters(DEFAULT_FILTERS);
+    setRegions([]);
   }
 
   function selectFromMap(id: string) {
@@ -141,6 +150,17 @@ export default function BrowseClient({ tasks, locale }: { tasks: TaskListItem[];
             </select>
           </label>
           <span className="qbar__sep" aria-hidden="true" />
+          {REGIONS.filter((r) => regions.includes(r.id)).map((r) => (
+            <button
+              key={r.id}
+              type="button"
+              className="chipbtn is-on"
+              aria-pressed="true"
+              onClick={() => setRegions(regions.filter((x) => x !== r.id))}
+            >
+              <span>{regionLabel(r, locale)} ×</span>
+            </button>
+          ))}
           <button
             type="button"
             className={`chipbtn${filters.categories.length === 0 ? " is-on" : ""}`}
@@ -195,6 +215,7 @@ export default function BrowseClient({ tasks, locale }: { tasks: TaskListItem[];
             onSelect={selectFromMap}
             onBoundsChange={setBounds}
             ariaLabel={dict.browse.showMap}
+            clusterLabel={dict.browse.clusterLabel}
             unavailableLabel={dict.browse.mapUnavailable}
           />
           <label className="map-toggle">

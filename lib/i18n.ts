@@ -17,11 +17,25 @@ const branding = {
 };
 
 const en = {
+  footer: {
+    nav: "Help and information",
+    home: "Back to home",
+    note: "Test version. No payments go through this site.",
+  },
+  notFound: {
+    title: "We can't find that page",
+    body: "The address may be wrong, or the task has been removed.",
+  },
+  scope: {
+    note: "Not for structural work, external walls, windows, common parts or unregistered electrical or gas work.",
+    link: "See what you can't post",
+  },
   ...branding,
   sampleBanner: "Demo data. Tasks and profiles are fictional.",
   pilotBanner: "Test version. Please use your own mobile number and keep this link to yourself.",
   nav: { home: "Home", browse: "Browse tasks", post: "Post a task", myTasks: "My tasks", messages: "Messages", account: "Account", login: "Log in", logout: "Log out", language: "中文" },
   browse: {
+    clusterLabel: (n: number) => `${n} tasks here. Zoom in`,
     title: "Browse tasks",
     searchPlaceholder: "Search for a task",
     category: "Category",
@@ -441,11 +455,25 @@ const en = {
 type Dict = typeof en;
 
 const zhHK: Dict = {
+  footer: {
+    nav: "幫助同資訊",
+    home: "返回主頁",
+    note: "測試版本，本網站唔經手任何款項。",
+  },
+  notFound: {
+    title: "搵唔到呢一頁",
+    body: "網址可能打錯，或者任務已經移除。",
+  },
+  scope: {
+    note: "唔接受結構、外牆、窗戶、公用部分工程，亦唔接受未註冊人士做電力或氣體工程。",
+    link: "睇下邊啲唔可以發佈",
+  },
   ...branding,
   sampleBanner: "示範資料。任務同用戶資料均屬虛構。",
   pilotBanner: "測試版本。請用你自己嘅手機號碼，同埋唔好將呢條連結轉發俾其他人。",
   nav: { home: "首頁", browse: "瀏覽任務", post: "發佈任務", myTasks: "我嘅任務", messages: "訊息", account: "帳戶", login: "登入", logout: "登出", language: "English" },
   browse: {
+    clusterLabel: (n: number) => `呢度有 ${n} 個任務，放大睇`,
     title: "瀏覽任務",
     searchPlaceholder: "搜尋任務",
     category: "類別",

@@ -2,12 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import HomeSearch from "@/components/HomeSearch";
-import Icon from "@/components/Icon";
 import LatestTasks from "@/components/LatestTasks";
 import { assetUrl } from "@/lib/assets";
-import { categoryLabel } from "@/lib/format";
 import { getDict, isLocale } from "@/lib/i18n";
-import { CATEGORIES } from "@/lib/reference";
 import { listTasks } from "@/lib/repository";
 
 export const dynamic = "force-dynamic";
@@ -29,8 +26,6 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   const post = `${browse}/new`;
   const isDemo = process.env.NEXT_PUBLIC_READ_ONLY_DEMO === "true";
   const open = (await listTasks()).filter((task) => task.status === "open");
-  const openByCategory = new Map<string, number>();
-  for (const task of open) openByCategory.set(task.categoryId, (openByCategory.get(task.categoryId) ?? 0) + 1);
   const fresh = [...open]
     .sort((a, b) => b.postedAt.localeCompare(a.postedAt))
     .slice(0, 200);
@@ -63,32 +58,9 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         </figure>
       </section>
 
-      <section className="home__block" aria-labelledby="categories-h">
-        <h2 id="categories-h">{h.categoriesTitle}</h2>
-        <ul className="catindex">
-          {CATEGORIES.map((category) => {
-            const count = openByCategory.get(category.id) ?? 0;
-            return (
-              <li key={category.id}>
-                <Link href={`${browse}?category=${category.id}`} className="catindex__item">
-                  <span className="catindex__label">
-                    <span className="catindex__icon"><Icon name={category.id} size={20} /></span>
-                    {categoryLabel(category, locale)}
-                  </span>
-                  {count > 0 && <span className="catindex__n">{h.categoryCount(count)}</span>}
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-      </section>
-
       {fresh.length > 0 && (
         <section className="home__block" aria-labelledby="fresh-h">
-          <div className="home__row">
-            <h2 id="fresh-h">{h.recentTitle}</h2>
-            <Link href={browse} className="home__link">{h.recentAll}</Link>
-          </div>
+          <h2 id="fresh-h">{h.recentTitle}</h2>
           <LatestTasks tasks={fresh} locale={locale} />
         </section>
       )}

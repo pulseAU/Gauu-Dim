@@ -18,11 +18,12 @@ export async function seedSampleData(db: Db): Promise<void> {
   const { total, sample } = counts[0] ?? { total: 0, sample: 0 };
   if (sample === tasks.length) {
     // Update photos in place for an existing demo so saved offers and task activity survive.
+    // The JSON is passed as text first. Cast straight to jsonb, postgres.js would encode it twice.
     const galleries = Object.fromEntries(tasks.map((task) => [task.id, task.photos ?? []]));
     await db.query(
       `WITH galleries AS (
          SELECT t.id, sampled.value AS urls
-         FROM jsonb_each($1::jsonb) AS sampled
+         FROM jsonb_each($1::text::jsonb) AS sampled
          JOIN tasks t ON t.id = sampled.key AND t.is_sample
        ), removed AS (
          DELETE FROM task_photos p USING galleries g
@@ -35,6 +36,29 @@ export async function seedSampleData(db: Db): Promise<void> {
        ON CONFLICT (task_id, position) DO UPDATE SET url = EXCLUDED.url
        WHERE task_photos.url IS DISTINCT FROM EXCLUDED.url`,
       [JSON.stringify(galleries)],
+    );
+    // Same for wording added or corrected later: translations, and offers that agree to the budget.
+    const translations = tasks.flatMap((task) =>
+      Object.entries(task.translations ?? {}).map(([lang, text]) => ({
+        task_id: task.id,
+        lang,
+        title: text.title,
+        description: text.description,
+      })),
+    );
+    await db.query(
+      `INSERT INTO task_translations (task_id, lang, title, description)
+       SELECT x.task_id, x.lang, x.title, x.description
+       FROM jsonb_to_recordset($1::text::jsonb) AS x(task_id text, lang text, title text, description text)
+       JOIN tasks t ON t.id = x.task_id AND t.is_sample
+       ON CONFLICT DO NOTHING`,
+      [JSON.stringify(translations)],
+    );
+    const atBudget = offers.filter((offer) => offer.price === undefined).map((offer) => offer.id);
+    await db.query(
+      `UPDATE offers SET price = NULL
+        WHERE price IS NOT NULL AND id IN (SELECT jsonb_array_elements_text($1::text::jsonb))`,
+      [JSON.stringify(atBudget)],
     );
     return;
   }

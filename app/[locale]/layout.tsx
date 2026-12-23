@@ -1,16 +1,29 @@
 import "@fontsource/righteous/400.css";
 import "./globals.css";
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { redirect } from "next/navigation";
+import Footer from "@/components/Footer";
 import Header from "@/components/Header";
 import TabBar from "@/components/TabBar";
+import { assetUrl } from "@/lib/assets";
 import { getDict, isLocale } from "@/lib/i18n";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
   if (!isLocale(locale)) return {};
   const dict = getDict(locale);
+  // Link previews (WhatsApp and others) need a full address for the picture.
+  const site =
+    process.env.NEXT_PUBLIC_SITE_URL ??
+    (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000");
   return {
+    metadataBase: new URL(site),
+    openGraph: {
+      siteName: dict.brand,
+      type: "website",
+      locale: locale === "zh-HK" ? "zh_HK" : "en_HK",
+      images: [{ url: new URL(assetUrl("/og.png"), site).toString(), width: 1200, height: 630 }],
+    },
     title: `${dict.browse.title} | ${dict.brandFull}`,
     description:
       locale === "zh-HK"
@@ -27,7 +40,8 @@ export default async function LocaleLayout({
   params: Promise<{ locale: string }>;
 }) {
   const { locale } = await params;
-  if (!isLocale(locale)) notFound();
+  // An address without a language goes to the Chinese "page not found".
+  if (!isLocale(locale)) redirect("/zh-HK/not-found");
   const dict = getDict(locale);
   // Sample data wins, then the pilot notice (the code is shown on screen), otherwise no strip.
   const banner =
@@ -43,6 +57,7 @@ export default async function LocaleLayout({
           </div>
         )}
         {children}
+        <Footer locale={locale} />
         <TabBar locale={locale} />
       </body>
     </html>
