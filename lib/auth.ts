@@ -31,6 +31,8 @@ export interface CurrentUser {
   displayName: string;
   /** True until the person has chosen a display name. */
   needsName: boolean;
+  /** The number they log in with. Only ever shown back to its owner. */
+  phone: string;
   profile: Profile;
 }
 
@@ -205,10 +207,10 @@ export async function getCurrentUser(): Promise<CurrentUser | null> {
   if (!token) return null;
   const db = await getDb();
   const rows = await db.query<{
-    id: string; display_name: string; rating: number; review_count: number;
+    id: string; display_name: string; phone: string; rating: number; review_count: number;
     completion_rate: number; id_verified: boolean; rebooked: number;
   }>(
-    `SELECT u.id, u.display_name, u.rating, u.review_count, u.completion_rate, u.id_verified, u.rebooked
+    `SELECT u.id, u.display_name, u.phone, u.rating, u.review_count, u.completion_rate, u.id_verified, u.rebooked
        FROM sessions s JOIN users u ON u.id = s.user_id
       WHERE s.token_hash = $1 AND s.expires_at > now()`,
     [hashToken(token)],
@@ -219,6 +221,7 @@ export async function getCurrentUser(): Promise<CurrentUser | null> {
     id: r.id,
     displayName: r.display_name,
     needsName: r.display_name === "",
+    phone: r.phone,
     profile: {
       id: r.id,
       name: r.display_name,

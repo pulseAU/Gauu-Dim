@@ -6,6 +6,7 @@ import Icon from "@/components/Icon";
 import NameForm from "@/components/NameForm";
 import { getCurrentUser } from "@/lib/auth";
 import { getDict, isLocale, otherLocale } from "@/lib/i18n";
+import { formatHkPhone } from "@/lib/phone";
 import { listMyOffers, listTasks } from "@/lib/repository";
 
 export const dynamic = "force-dynamic";
@@ -69,6 +70,13 @@ export default async function AccountPage({ params }: { params: Promise<{ locale
 
       <h2 className="settings__heading">{t.settings}</h2>
       <ul className="settings">
+        <li>
+          <div className="settings__row">
+            <Icon name="tech" size={22} />
+            <span className="settings__text">{dict.auth.phoneLabel}</span>
+            <span className="settings__value">{formatHkPhone(user.phone)}</span>
+          </div>
+        </li>
         <li>
           <details className="settings__details">
             <summary className="settings__row">
